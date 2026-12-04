@@ -1,0 +1,26 @@
+---
+/**
+ * Callout: note, tip, warning, or "Submit in Canvas".
+ * Usage: <Callout type="canvas">Upload your file to the Minor 1 assignment.</Callout>
+ *
+ * Built on Starlight's Aside: every variant has an icon and a text title,
+ * so the meaning never depends on colour alone. The aside is labelled by its title.
+ */
+import { Aside } from '@astrojs/starlight/components';
+
+interface Props {
+	type?: 'note' | 'tip' | 'warning' | 'canvas';
+	title?: string;
+}
+
+const { type = 'note', title } = Astro.props;
+const variants = {
+	note: { type: 'note', title: 'Note', icon: undefined },
+	tip: { type: 'tip', title: 'Tip', icon: undefined },
+	warning: { type: 'caution', title: 'Warning', icon: undefined },
+	canvas: { type: 'note', title: 'Submit in Canvas', icon: 'document' },
+} as const;
+const v = variants[type];
+---
+
+<Aside type={v.type} title={title ?? v.title} icon={v.icon}><slot /></Aside>

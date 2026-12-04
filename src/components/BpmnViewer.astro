@@ -1,0 +1,130 @@
+---
+/**
+ * BpmnViewer: shows a BPMN 2.0 diagram (bpmn-js viewer, read-only).
+ * Usage: <BpmnViewer src="sample.bpmn" title="Request approval" description="..." />
+ * `src` is a file in src/diagrams/; its XML is inlined at build time (no fetch).
+ *
+ * Licence: the bpmn.io watermark that bpmn-js adds must stay visible. Never hide or restyle it.
+ *
+ * Accessibility: `description` is required and shown below the diagram as its text
+ * alternative. The drawing is exposed as one image (role="img", named by the title,
+ * described by the description). bpmn-js keeps it focusable: with focus, Ctrl/Cmd +
+ * arrow keys move the view. Zoom, fit and move are also real <button>s.
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+interface Props {
+	src: string;
+	title: string;
+	description: string;
+}
+
+const { src, title, description } = Astro.props;
+if (!description?.trim()) throw new Error(`BpmnViewer "${title}": a text description is required`);
+const xml = readFileSync(join(process.cwd(), 'src', 'diagrams', src), 'utf8');
+const descriptionId = `bpmn-desc-${src.replace(/\W+/g, '-')}`;
+---
+
+<figure class="bpmn not-content">
+	<div class="bpmn-toolbar" role="group" aria-label={`Diagram controls: ${title}`}>
+		<button type="button" data-action="zoom-in">Zoom in</button>
+		<button type="button" data-action="zoom-out">Zoom out</button>
+		<button type="button" data-action="fit">Fit</button>
+		<button type="button" data-action="left" aria-label="Move left">←</button>
+		<button type="button" data-action="right" aria-label="Move right">→</button>
+		<button type="button" data-action="up" aria-label="Move up">↑</button>
+		<button type="button" data-action="down" aria-label="Move down">↓</button>
+	</div>
+	<div class="bpmn-canvas" data-title={title} data-description-id={descriptionId}></div>
+	<script type="application/xml" class="bpmn-xml" set:html={xml} />
+	<p class="bpmn-status" role="status"></p>
+	<figcaption>
+		<strong>{title}</strong>
+		<span class="bpmn-description" id={descriptionId}>{description}</span>
+	</figcaption>
+</figure>
+
+<script>
+	import NavigatedViewer from 'bpmn-js/lib/NavigatedViewer';
+	import 'bpmn-js/dist/assets/diagram-js.css';
+	import 'bpmn-js/dist/assets/bpmn-js.css';
+
+	const STEP = 80;
+
+	document.querySelectorAll<HTMLElement>('figure.bpmn').forEach(async (figure) => {
+		const container = figure.querySelector<HTMLElement>('.bpmn-canvas')!;
+		const viewer = new NavigatedViewer({ container });
+		const canvas = viewer.get('canvas') as any;
+
+		try {
+			await viewer.importXML(figure.querySelector('.bpmn-xml')!.textContent!);
+			canvas.zoom('fit-viewport');
+			const svg = container.querySelector('svg')!;
+			svg.setAttribute('role', 'img');
+			svg.setAttribute('aria-label', `Diagram: ${container.dataset.title}. Ctrl or Cmd plus arrow keys move the view.`);
+			svg.setAttribute('aria-describedby', container.dataset.descriptionId!);
+		} catch {
+			figure.querySelector('.bpmn-status')!.textContent =
+				'The diagram could not be shown. The description below covers the same content.';
+			return;
+		}
+
+		figure.querySelectorAll<HTMLButtonElement>('button[data-action]').forEach((button) =>
+			button.addEventListener('click', () => {
+				const moves: Record<string, [number, number]> = {
+					left: [STEP, 0],
+					right: [-STEP, 0],
+					up: [0, STEP],
+					down: [0, -STEP],
+				};
+				const action = button.dataset.action!;
+				if (action === 'zoom-in') canvas.zoom(canvas.zoom() * 1.2);
+				else if (action === 'zoom-out') canvas.zoom(canvas.zoom() / 1.2);
+				else if (action === 'fit') canvas.zoom('fit-viewport');
+				else canvas.scroll({ dx: moves[action][0], dy: moves[action][1] });
+			}),
+		);
+	});
+</script>
+
+<style>
+	.bpmn {
+		margin-block: 1.5rem;
+	}
+	.bpmn-toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+		margin-bottom: 0.5rem;
+	}
+	.bpmn-toolbar button {
+		font: inherit;
+		font-size: var(--sl-text-sm);
+		min-inline-size: 2.25rem;
+		padding: 0.25rem 0.6rem;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 0.25rem;
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-white);
+		cursor: pointer;
+	}
+	/* The diagram is drawn black-on-white by bpmn-js, in both themes. */
+	.bpmn-canvas {
+		position: relative;
+		block-size: 360px;
+		border: 1px solid var(--sl-color-gray-5);
+		background: #ffffff;
+		color: #111111;
+	}
+	.bpmn-status:empty {
+		display: none;
+	}
+	figcaption {
+		margin-top: 0.5rem;
+	}
+	.bpmn-description {
+		display: block;
+		margin-top: 0.25rem;
+	}
+</style>

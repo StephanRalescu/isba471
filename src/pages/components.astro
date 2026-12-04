@@ -1,0 +1,82 @@
+---
+// /components/: every site component with sample content, for review and for the
+// automated tests. Not linked from the sidebar, kept out of search and search engines.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Callout from '../components/Callout.astro';
+import CourseVideo from '../components/CourseVideo.astro';
+import BpmnViewer from '../components/BpmnViewer.astro';
+import Deadline from '../components/Deadline.astro';
+import SelfCheck from '../components/SelfCheck.astro';
+import ThisWeek from '../components/ThisWeek.astro';
+import Worksheet from '../components/Worksheet.astro';
+import { weeks } from '../lib/schedule';
+
+const sampleWeek = weeks.find((w) => w.due_items.some((d) => /track:/i.test(d)))!;
+
+const headings = [
+	{ depth: 2, slug: 'deadline', text: 'Deadline' },
+	{ depth: 2, slug: 'callout', text: 'Callout' },
+	{ depth: 2, slug: 'this-week', text: 'This week checklist' },
+	{ depth: 2, slug: 'video', text: 'Course video' },
+	{ depth: 2, slug: 'bpmn', text: 'BPMN viewer' },
+	{ depth: 2, slug: 'self-check', text: 'Self-check' },
+	{ depth: 2, slug: 'worksheet', text: 'Worksheet' },
+];
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Component gallery',
+		description: 'Building blocks of this site, shown with sample content.',
+		pagefind: false,
+		head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }],
+	}}
+	headings={headings}
+>
+	<p>This page shows the site's building blocks with sample content. It is not part of the course.</p>
+
+	<h2 id="deadline">Deadline</h2>
+	<p>Week 3 is due <Deadline week={3} />.</p>
+
+	<h2 id="callout">Callout</h2>
+	<Callout>A note.</Callout>
+	<Callout type="tip">A tip.</Callout>
+	<Callout type="warning">A warning.</Callout>
+	<Callout type="canvas">Upload your file to the matching assignment in Canvas.</Callout>
+
+	<h2 id="this-week">This week checklist</h2>
+	<p>Week {sampleWeek.week}, which has track-specific items:</p>
+	<ThisWeek week={sampleWeek} />
+
+	<h2 id="video">Course video</h2>
+	<CourseVideo title="Sample video with a transcript" vtt="sample.vtt" />
+	<CourseVideo title="Sample video, not recorded yet" />
+
+	<h2 id="bpmn">BPMN viewer</h2>
+	<BpmnViewer
+		src="sample.bpmn"
+		title="Sample: request approval"
+		description="A request is received and reviewed. At the exclusive gateway “Approved?”, the Yes path leads to “Fulfil request” and ends with “Request fulfilled”; the No path leads to “Notify requester” and ends with “Request declined”."
+	/>
+
+	<h2 id="self-check">Self-check</h2>
+	<SelfCheck
+		question="Sample: in BPMN, which element routes the flow down one of several paths?"
+		options={[
+			{ text: 'Task', feedback: 'A task is a unit of work.' },
+			{ text: 'Exclusive gateway', correct: true, feedback: 'It sends the flow down exactly one outgoing path.' },
+			{ text: 'Start event', feedback: 'A start event begins the process.' },
+		]}
+	/>
+
+	<h2 id="worksheet">Worksheet</h2>
+	<Worksheet
+		id="sample"
+		title="Sample worksheet"
+		assignment="the sample assignment"
+		questions={[
+			{ id: 'q1', prompt: 'Name one process you take part in every week.', type: 'short' },
+			{ id: 'q2', prompt: 'Describe its steps in a few sentences.' },
+		]}
+	/>
+</StarlightPage>

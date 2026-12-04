@@ -1,0 +1,70 @@
+---
+/**
+ * TrackToggle: lets students show items for both tracks, the individual track, or the team track.
+ * Any element on the page with data-track="individual" or "team" is hidden when it doesn't
+ * match; data-track="both" always shows. The choice is saved in localStorage (in try/catch:
+ * storage can be blocked, e.g. inside a Canvas iframe) and shared by every page.
+ *
+ * Accessibility: a native radio group in a fieldset with a legend. Non-matching items use
+ * the `hidden` attribute, so screen readers skip them too.
+ */
+---
+
+<fieldset class="track-toggle">
+	<legend>Show items for</legend>
+	<label><input type="radio" name="track" value="all" checked /> Both tracks</label>
+	<label><input type="radio" name="track" value="individual" /> Individual track</label>
+	<label><input type="radio" name="track" value="team" /> Team track</label>
+</fieldset>
+
+<script>
+	const KEY = 'isba471-track';
+	const inputs = document.querySelectorAll<HTMLInputElement>('.track-toggle input');
+
+	function apply(track: string) {
+		document.querySelectorAll<HTMLElement>('[data-track]').forEach((el) => {
+			el.hidden = track !== 'all' && el.dataset.track !== 'both' && el.dataset.track !== track;
+		});
+		inputs.forEach((input) => (input.checked = input.value === track));
+	}
+
+	let saved = 'all';
+	try {
+		saved = localStorage.getItem(KEY) ?? 'all';
+	} catch {}
+	apply(saved);
+
+	inputs.forEach((input) =>
+		input.addEventListener('change', () => {
+			try {
+				localStorage.setItem(KEY, input.value);
+			} catch {}
+			apply(input.value);
+		}),
+	);
+</script>
+
+<style>
+	.track-toggle {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.25rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.25rem;
+		padding: 0.5rem 1rem 0.75rem;
+		margin-block: 1rem;
+	}
+	legend {
+		padding-inline: 0.25rem;
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+	label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+	input {
+		accent-color: var(--sl-color-accent);
+	}
+</style>

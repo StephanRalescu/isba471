@@ -163,3 +163,12 @@ export const formatDeadline = (iso: string) => `${formatDate(iso, { long: true }
 
 /** Link that respects the site base path: href('/weeks/01/') -> '/isba471/weeks/01/'. */
 export const href = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}${path}`;
+
+export type Track = 'both' | 'individual' | 'team';
+
+/** Which track a due item belongs to, from its "Team track:" / "Individual track:" prefix. */
+export function trackOf(item: string): Track {
+	if (/^team track:/i.test(item)) return 'team';
+	if (/^individual track:/i.test(item)) return 'individual';
+	return 'both';
+}

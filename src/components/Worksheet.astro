@@ -1,0 +1,225 @@
+---
+/**
+ * Worksheet: questions students answer in the browser, then export and upload to Canvas.
+ * Usage:
+ *   <Worksheet id="w03-gateways" title="Gateway practice" assignment="Week 3 worksheet"
+ *     questions={[{ id: 'q1', prompt: 'Name the gateway...', type: 'short' }, { id: 'q2', prompt: '...' }]} />
+ *
+ * Privacy: answers stay in this browser (localStorage, in try/catch). No network calls.
+ * "Export JSON" downloads a file; "Export PDF" opens the print dialog (Save as PDF).
+ *
+ * Accessibility: every field has a <label>; the questions are grouped in a fieldset whose
+ * legend is the title; status messages go to a polite live region. In print, each answer
+ * is printed as full text (textareas would be cut off).
+ */
+interface Props {
+	id: string;
+	title: string;
+	questions: { id: string; prompt: string; type?: 'short' | 'long' }[];
+	assignment?: string;
+}
+
+const { id, title, questions, assignment } = Astro.props;
+const field = (q: string) => `ws-${id}-${q}`;
+---
+
+<div class="worksheet not-content" data-worksheet={id} data-title={title}>
+	<fieldset>
+		<legend>{title}</legend>
+		<p class="intro">
+			Your answers are saved in this browser only. When you're done, export them and upload the file to
+			Canvas{assignment ? `: ${assignment}` : ''}.
+		</p>
+
+		<div class="q">
+			<label for={field('name')}>Your name</label>
+			<input id={field('name')} type="text" autocomplete="name" data-field="name" />
+			<p class="print-answer" aria-hidden="true"></p>
+		</div>
+
+		{
+			questions.map((q, i) => (
+				<div class="q">
+					<label for={field(q.id)}>
+						{i + 1}. {q.prompt}
+					</label>
+					{q.type === 'short' ? (
+						<input id={field(q.id)} type="text" data-field={q.id} data-prompt={q.prompt} />
+					) : (
+						<textarea id={field(q.id)} rows="5" data-field={q.id} data-prompt={q.prompt} />
+					)}
+					<p class="print-answer" aria-hidden="true" />
+				</div>
+			))
+		}
+	</fieldset>
+
+	<div class="actions">
+		<button type="button" data-action="json">Export JSON</button>
+		<button type="button" data-action="print">Export PDF</button>
+		<button type="button" data-action="clear">Clear answers</button>
+	</div>
+	<p class="hint">Export PDF opens your browser's print dialog: choose "Save as PDF".</p>
+	<p class="status" role="status"></p>
+</div>
+
+<script>
+	document.querySelectorAll<HTMLElement>('.worksheet').forEach((sheet) => {
+		const id = sheet.dataset.worksheet!;
+		const key = `isba471-worksheet:${id}`;
+		const fields = [...sheet.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-field]')];
+		const status = sheet.querySelector<HTMLElement>('.status')!;
+
+		const mirror = (f: HTMLInputElement | HTMLTextAreaElement) => {
+			f.parentElement!.querySelector('.print-answer')!.textContent = f.value;
+		};
+		const values = () => Object.fromEntries(fields.map((f) => [f.dataset.field!, f.value]));
+		const save = () => {
+			try {
+				localStorage.setItem(key, JSON.stringify(values()));
+			} catch {}
+		};
+
+		try {
+			const saved = JSON.parse(localStorage.getItem(key) ?? '{}');
+			fields.forEach((f) => (f.value = saved[f.dataset.field!] ?? ''));
+		} catch {}
+		fields.forEach((f) => {
+			mirror(f);
+			f.addEventListener('input', () => {
+				mirror(f);
+				save();
+			});
+		});
+
+		sheet.querySelector('[data-action="json"]')!.addEventListener('click', () => {
+			const data = {
+				worksheet: id,
+				title: sheet.dataset.title,
+				name: values().name,
+				exported_at: new Date().toISOString(),
+				answers: fields
+					.filter((f) => f.dataset.prompt)
+					.map((f) => ({ id: f.dataset.field, question: f.dataset.prompt, answer: f.value })),
+			};
+			const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+			const link = Object.assign(document.createElement('a'), { href: url, download: `${id}-answers.json` });
+			link.click();
+			URL.revokeObjectURL(url);
+			status.textContent = `Downloaded ${id}-answers.json. Upload it to Canvas.`;
+		});
+
+		sheet.querySelector('[data-action="print"]')!.addEventListener('click', () => {
+			document.body.classList.add('printing-worksheet');
+			sheet.classList.add('print-target');
+			window.print();
+			sheet.classList.remove('print-target');
+			document.body.classList.remove('printing-worksheet');
+		});
+
+		sheet.querySelector('[data-action="clear"]')!.addEventListener('click', () => {
+			if (!confirm('Clear all your answers on this worksheet? This cannot be undone.')) return;
+			fields.forEach((f) => {
+				f.value = '';
+				mirror(f);
+			});
+			try {
+				localStorage.removeItem(key);
+			} catch {}
+			status.textContent = 'Answers cleared.';
+		});
+	});
+</script>
+
+<style>
+	.worksheet {
+		margin-block: 1.5rem;
+		padding: 1rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.25rem;
+	}
+	fieldset {
+		border: 0;
+		padding: 0;
+		margin: 0;
+	}
+	legend {
+		font-size: var(--sl-text-lg);
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+	.q {
+		margin-top: 1rem;
+	}
+	label {
+		display: block;
+		font-weight: 600;
+		color: var(--sl-color-white);
+		margin-bottom: 0.25rem;
+	}
+	input,
+	textarea {
+		inline-size: 100%;
+		font: inherit;
+		padding: 0.4rem 0.5rem;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 0.25rem;
+		background: var(--sl-color-black);
+		color: var(--sl-color-white);
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-top: 1rem;
+	}
+	button {
+		font: inherit;
+		padding: 0.35rem 0.9rem;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 0.25rem;
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-white);
+		cursor: pointer;
+	}
+	.hint,
+	.intro {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+	.status:empty {
+		display: none;
+	}
+	.print-answer {
+		display: none;
+	}
+
+	@media print {
+		/* Print only this worksheet, with full answers instead of form fields. */
+		:global(body.printing-worksheet *) {
+			visibility: hidden;
+		}
+		:global(body.printing-worksheet) .print-target,
+		:global(body.printing-worksheet) .print-target * {
+			visibility: visible;
+		}
+		.print-target {
+			position: absolute;
+			inset: 0 0 auto 0;
+			border: 0;
+		}
+		input,
+		textarea,
+		.actions,
+		.hint,
+		.status {
+			display: none;
+		}
+		.print-answer {
+			display: block;
+			white-space: pre-wrap;
+			min-block-size: 1.5em;
+			border-bottom: 1px solid #999;
+		}
+	}
+</style>

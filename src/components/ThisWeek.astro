@@ -1,0 +1,88 @@
+---
+/**
+ * ThisWeek: the week's to-do checklist (lab + due items from schedule.yaml).
+ * Ticks are saved in localStorage only (in try/catch); nothing leaves the browser.
+ * Shows a TrackToggle when the week has track-specific items.
+ *
+ * Accessibility: real <input type="checkbox"> elements, each with a <label>.
+ * Track-specific items are hidden with the `hidden` attribute (see TrackToggle).
+ */
+import TrackToggle from './TrackToggle.astro';
+import { trackOf, type Week } from '../lib/schedule';
+
+interface Props {
+	week: Week;
+}
+
+const { week } = Astro.props;
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+const items = [
+	...(week.lab ? [{ text: /^lab\b/i.test(week.lab) ? week.lab : `Lab: ${week.lab}`, track: 'both' }] : []),
+	...week.due_items.map((text) => ({ text, track: trackOf(text) })),
+].map((item) => ({ ...item, key: `${week.week}:${slug(item.text)}` }));
+
+const hasTrackItems = items.some((i) => i.track !== 'both');
+---
+
+<div class="this-week">
+	{hasTrackItems && <TrackToggle />}
+	{
+		items.length ? (
+			<ul>
+				{items.map((item) => (
+					<li data-track={item.track}>
+						<label>
+							<input type="checkbox" data-key={item.key} />
+							<span>{item.text}</span>
+						</label>
+					</li>
+				))}
+			</ul>
+		) : (
+			<p>Nothing to hand in this week.</p>
+		)
+	}
+	{items.length > 0 && <p class="hint">Your ticks are saved in this browser only.</p>}
+</div>
+
+<script>
+	document.querySelectorAll<HTMLInputElement>('.this-week input[type="checkbox"]').forEach((box) => {
+		const key = `isba471-done:${box.dataset.key}`;
+		try {
+			box.checked = localStorage.getItem(key) === '1';
+		} catch {}
+		box.addEventListener('change', () => {
+			try {
+				if (box.checked) localStorage.setItem(key, '1');
+				else localStorage.removeItem(key);
+			} catch {}
+		});
+	});
+</script>
+
+<style>
+	ul {
+		list-style: none;
+		padding: 0;
+	}
+	li + li {
+		margin-top: 0.5rem;
+	}
+	label {
+		display: flex;
+		gap: 0.6rem;
+		align-items: baseline;
+	}
+	input {
+		accent-color: var(--sl-color-accent);
+		inline-size: 1.1rem;
+		block-size: 1.1rem;
+		flex: none;
+		translate: 0 0.15rem;
+	}
+	.hint {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+</style>

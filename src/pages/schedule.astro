@@ -2,6 +2,7 @@
 // /schedule/: full term calendar, generated from schedule.yaml.
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import ScheduleTable from '../components/ScheduleTable.astro';
+import TrackToggle from '../components/TrackToggle.astro';
 import { schedule } from '../lib/schedule';
 ---
 
@@ -9,5 +10,6 @@ import { schedule } from '../lib/schedule';
 	frontmatter={{ title: 'Schedule', description: `${schedule.course}: ${schedule.term} weekly schedule and deadlines.` }}
 >
 	<p>Every week of the term, what it covers, and what is due. Select a module to open that week's page.</p>
+	<TrackToggle />
 	<ScheduleTable />
 </StarlightPage>

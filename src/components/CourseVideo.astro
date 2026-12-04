@@ -1,0 +1,105 @@
+---
+/**
+ * CourseVideo: a self-hosted video with captions and an on-page transcript.
+ * Usage: <CourseVideo title="BPMN gateways" src="w03-gateways.mp4" vtt="w03-gateways.vtt" />
+ *
+ * Files live in public/videos/ (MP4s arrive from GitHub Release assets at deploy time;
+ * VTT files are in git). Until the MP4 exists, an accessible placeholder is shown, and
+ * the transcript still appears if the VTT exists. Optional Kaltura fallback:
+ * kaltura={{ partnerId, uiConfId, entryId }} (unverified until tested with NKU's values).
+ *
+ * Accessibility: native <video controls> with <track kind="captions" default>; the
+ * transcript comes from the same VTT, in a <details> disclosure. A video without a
+ * VTT file fails the build.
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { href } from '../lib/schedule';
+import { vttToParagraphs } from '../lib/vtt';
+
+interface Props {
+	title: string;
+	src?: string;
+	vtt?: string;
+	poster?: string;
+	kaltura?: { partnerId: string; uiConfId: string; entryId: string };
+}
+
+const { title, src, vtt, poster, kaltura } = Astro.props;
+const dir = join(process.cwd(), 'public', 'videos');
+const hasVideo = !!src && existsSync(join(dir, src));
+const hasVtt = !!vtt && existsSync(join(dir, vtt));
+if (hasVideo && !hasVtt) throw new Error(`CourseVideo "${title}": ${src} has no captions file (vtt)`);
+
+const transcript = hasVtt ? vttToParagraphs(readFileSync(join(dir, vtt!), 'utf8')) : [];
+const kalturaUrl =
+	kaltura &&
+	`https://cdnapisec.kaltura.com/p/${kaltura.partnerId}/embedPlaykitJs/uiconf_id/${kaltura.uiConfId}?iframeembed=true&entry_id=${kaltura.entryId}`;
+---
+
+<figure class="course-video">
+	{
+		hasVideo ? (
+			<video controls preload="metadata" poster={poster && href(`/videos/${poster}`)}>
+				<source src={href(`/videos/${src}`)} type="video/mp4" />
+				<track kind="captions" src={href(`/videos/${vtt}`)} srclang="en" label="English" default />
+				<a href={href(`/videos/${src}`)}>Download the video: {title}</a>
+			</video>
+		) : kalturaUrl ? (
+			<iframe src={kalturaUrl} title={`Video: ${title}`} allow="fullscreen; encrypted-media" loading="lazy" />
+		) : (
+			<div class="placeholder">
+				<p>
+					<strong>Video coming soon.</strong>
+					{transcript.length > 0 && ' The transcript is below.'}
+				</p>
+			</div>
+		)
+	}
+	<figcaption>{title}</figcaption>
+	{
+		transcript.length > 0 && (
+			<details>
+				<summary>
+					Transcript<span class="sr-only">: {title}</span>
+				</summary>
+				{transcript.map((p) => (
+					<p>{p}</p>
+				))}
+			</details>
+		)
+	}
+</figure>
+
+<style>
+	.course-video {
+		margin-block: 1.5rem;
+	}
+	video,
+	iframe,
+	.placeholder {
+		display: block;
+		inline-size: 100%;
+		aspect-ratio: 16 / 9;
+		border: 0;
+		background: var(--sl-color-gray-6);
+	}
+	.placeholder {
+		display: grid;
+		place-items: center;
+		padding: 1rem;
+		text-align: center;
+		border: 1px dashed var(--sl-color-gray-4);
+	}
+	figcaption {
+		margin-top: 0.5rem;
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+	details {
+		margin-top: 0.5rem;
+	}
+	summary {
+		cursor: pointer;
+	}
+</style>

@@ -3,12 +3,16 @@
  * /weeks/NN/: one page per week, generated from schedule.yaml.
  * Lessons, videos and readings come later from modules/week-NN.mdx.
  *
+ * Sections: dates and deadline, notes, "This week" checklist (ThisWeek), topics, materials.
+ *
  * Accessibility: one h1 (the page title, from Starlight), h2 sections in order;
  * notes use Starlight's Aside (icon plus a text title, not colour alone).
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { Aside } from '@astrojs/starlight/components';
-import { weeks, weekId, weekTitle, formatRange, formatDeadline, type Week } from '../../lib/schedule';
+import Deadline from '../../components/Deadline.astro';
+import ThisWeek from '../../components/ThisWeek.astro';
+import { weeks, weekId, weekTitle, formatRange, type Week } from '../../lib/schedule';
 
 export function getStaticPaths() {
 	return weeks.map((week) => ({ params: { week: weekId(week.week) }, props: { week } }));
@@ -18,9 +22,8 @@ const { week } = Astro.props as { week: Week };
 const end = week.due ?? week.end!;
 
 const headings = [
+	...(week.buffer ? [] : [{ depth: 2, slug: 'this-week', text: 'This week' }]),
 	...(week.topics.length ? [{ depth: 2, slug: 'topics', text: 'Topics' }] : []),
-	...(week.lab ? [{ depth: 2, slug: 'lab', text: 'Lab' }] : []),
-	...(week.buffer ? [] : [{ depth: 2, slug: 'due', text: 'Due this week' }]),
 	{ depth: 2, slug: 'materials', text: 'Materials' },
 ];
 ---
@@ -36,13 +39,22 @@ const headings = [
 			week.due && (
 				<>
 					<br />
-					<strong>Deadline:</strong>{' '}{formatDeadline(week.due)}
+					<strong>Deadline:</strong>{' '}<Deadline week={week.week} />
 				</>
 			)
 		}
 	</p>
 
 	{week.notes && <Aside type="note" title={week.buffer ? 'Buffer week' : 'Note'}>{week.notes}</Aside>}
+
+	{
+		!week.buffer && (
+			<>
+				<h2 id="this-week">This week</h2>
+				<ThisWeek week={week} />
+			</>
+		)
+	}
 
 	{
 		week.topics.length > 0 && (
@@ -53,32 +65,6 @@ const headings = [
 						<li>{t}</li>
 					))}
 				</ul>
-			</>
-		)
-	}
-
-	{
-		week.lab && (
-			<>
-				<h2 id="lab">Lab</h2>
-				<p>{week.lab}</p>
-			</>
-		)
-	}
-
-	{
-		!week.buffer && (
-			<>
-				<h2 id="due">Due this week</h2>
-				{week.due_items.length ? (
-					<ul>
-						{week.due_items.map((d) => (
-							<li>{d}</li>
-						))}
-					</ul>
-				) : (
-					<p>Nothing is due this week.</p>
-				)}
 			</>
 		)
 	}

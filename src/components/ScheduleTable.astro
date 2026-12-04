@@ -5,9 +5,10 @@
  * Accessibility: a real <table> with a <caption>, column headers (scope="col")
  * and the week number as a row header (scope="row"). On narrow screens the
  * table scrolls inside a labelled region that is keyboard-focusable, so
- * keyboard users can scroll it too.
+ * keyboard users can scroll it too. Track-specific due items carry data-track,
+ * so a TrackToggle on the page can filter them.
  */
-import { schedule, dueTime, formatDate, formatShortRange, href, weekId } from '../lib/schedule';
+import { schedule, dueTime, formatDate, formatShortRange, href, trackOf, weekId } from '../lib/schedule';
 ---
 
 <div class="schedule-scroll" role="region" aria-labelledby="schedule-caption" tabindex="0">
@@ -40,7 +41,7 @@ import { schedule, dueTime, formatDate, formatShortRange, href, weekId } from '.
 										<span class="nowrap">{formatDate(item.due!)}:</span>
 										<ul>
 											{item.due_items.map((d) => (
-												<li>{d}</li>
+												<li data-track={trackOf(d)}>{d}</li>
 											))}
 										</ul>
 									</>

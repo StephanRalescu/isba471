@@ -1,0 +1,108 @@
+---
+/**
+ * SelfCheck: an ungraded multiple-choice question with instant feedback.
+ * Usage:
+ *   <SelfCheck question="Which element shows a decision?" options={[
+ *     { text: 'Task', feedback: 'A task is work someone does.' },
+ *     { text: 'Exclusive gateway', correct: true, feedback: 'Yes: it routes to one path.' },
+ *   ]} />
+ *
+ * Nothing is sent or stored. Accessibility: a native radio group in a fieldset whose
+ * legend is the question; feedback goes to a polite live region and starts with the
+ * word "Correct" or "Not quite" (plus an icon), so it never relies on colour.
+ */
+interface Props {
+	question: string;
+	options: { text: string; correct?: boolean; feedback?: string }[];
+}
+
+const { question, options } = Astro.props;
+if (options.filter((o) => o.correct).length !== 1) throw new Error(`SelfCheck "${question}": exactly one option must be correct`);
+const name = `sc-${Math.random().toString(36).slice(2, 10)}`;
+---
+
+<div class="self-check not-content" data-options={JSON.stringify(options)}>
+	<fieldset>
+		<legend>{question}</legend>
+		{
+			options.map((o, i) => (
+				<label>
+					<input type="radio" name={name} value={i} />
+					<span>{o.text}</span>
+				</label>
+			))
+		}
+	</fieldset>
+	<button type="button">Check answer</button>
+	<p class="feedback" aria-live="polite"></p>
+</div>
+
+<script>
+	document.querySelectorAll<HTMLElement>('.self-check').forEach((box) => {
+		const options = JSON.parse(box.dataset.options!) as { correct?: boolean; feedback?: string }[];
+		const feedback = box.querySelector<HTMLElement>('.feedback')!;
+		box.querySelector('button')!.addEventListener('click', () => {
+			const chosen = box.querySelector<HTMLInputElement>('input:checked');
+			if (!chosen) {
+				feedback.dataset.result = '';
+				feedback.textContent = 'Choose an answer first.';
+				return;
+			}
+			const option = options[Number(chosen.value)];
+			feedback.dataset.result = option.correct ? 'correct' : 'incorrect';
+			feedback.textContent = `${option.correct ? '✓ Correct.' : '✗ Not quite.'} ${option.feedback ?? ''}`.trim();
+		});
+	});
+</script>
+
+<style>
+	.self-check {
+		margin-block: 1.5rem;
+		padding: 1rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.25rem;
+	}
+	fieldset {
+		border: 0;
+		padding: 0;
+		margin: 0;
+	}
+	legend {
+		font-weight: 600;
+		color: var(--sl-color-white);
+		margin-bottom: 0.5rem;
+	}
+	label {
+		display: flex;
+		gap: 0.5rem;
+		align-items: baseline;
+		margin-top: 0.35rem;
+	}
+	input {
+		accent-color: var(--sl-color-accent);
+	}
+	button {
+		margin-top: 0.75rem;
+		font: inherit;
+		padding: 0.35rem 0.9rem;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 0.25rem;
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-white);
+		cursor: pointer;
+	}
+	.feedback:empty {
+		display: none;
+	}
+	.feedback {
+		margin-top: 0.75rem;
+		padding-inline-start: 0.75rem;
+		border-inline-start: 4px solid var(--sl-color-gray-4);
+	}
+	.feedback[data-result='correct'] {
+		border-color: var(--ok);
+	}
+	.feedback[data-result='incorrect'] {
+		border-color: var(--bad);
+	}
+</style>
