@@ -88,6 +88,30 @@ button[data-open-modal] > kbd {
 	overflow: visible;
 }
 
+/*
+ * Canvas embed mode (?embed=1, see src/embed.js): hide the site chrome and
+ * give the content the full width of the Canvas frame.
+ */
+html[data-embed] {
+	--sl-nav-height: 0rem;
+	--sl-mobile-toc-height: 0rem;
+	--sl-sidebar-width: 0rem;
+	--sl-content-inline-start: 0rem;
+}
+html[data-embed] .header,
+html[data-embed] nav.sidebar,
+html[data-embed] .right-sidebar-container,
+html[data-embed] .pagination-links {
+	display: none !important;
+}
+.embed-full-page {
+	display: block;
+	inline-size: fit-content;
+	margin: 0.75rem var(--sl-content-pad-x) 0 auto;
+	font-size: var(--sl-text-sm);
+	color: var(--sl-color-text-accent);
+}
+
 /* Respect reduced-motion preferences. */
 @media (prefers-reduced-motion: reduce) {
 	*,
