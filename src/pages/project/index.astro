@@ -1,0 +1,13 @@
+---
+// /project/: the course project spec, rendered from assignments/project-spec.md.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getEntry, render } from 'astro:content';
+
+const entry = await getEntry('assignments', 'project-spec');
+if (!entry) throw new Error('assignments/project-spec.md not found');
+const { Content, headings } = await render(entry);
+---
+
+<StarlightPage frontmatter={{ title: entry.data.title }} headings={headings}>
+	<Content />
+</StarlightPage>

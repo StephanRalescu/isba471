@@ -1,0 +1,73 @@
+---
+// /syllabus/: generated grading and schedule sections, from schedule.yaml.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ScheduleTable from '../components/ScheduleTable.astro';
+import { schedule, pointGroups } from '../lib/schedule';
+
+const { total } = schedule.points;
+const groups = pointGroups.map((g) => {
+	const items = g.items.map(([key, label]) => ({ label, points: schedule.points[key] }));
+	const subtotal = items.reduce((a, i) => a + i.points, 0);
+	return { label: g.label, items, subtotal, percent: Math.round((subtotal / total) * 100) };
+});
+
+const headings = [
+	{ depth: 2, slug: 'grading', text: 'Grading' },
+	{ depth: 2, slug: 'schedule', text: 'Schedule' },
+	{ depth: 2, slug: 'policies', text: 'Policies' },
+];
+---
+
+<StarlightPage
+	frontmatter={{ title: 'Syllabus', description: `${schedule.course}: ${schedule.term} syllabus.` }}
+	headings={headings}
+>
+	<p>{schedule.course}. {schedule.term}.</p>
+
+	<h2 id="grading">Grading</h2>
+	<table>
+		<caption>Points for each graded item. The course total is {total} points.</caption>
+		<thead>
+			<tr>
+				<th scope="col">Item</th>
+				<th scope="col">Points</th>
+			</tr>
+		</thead>
+		{
+			groups.map((g) => (
+				<tbody>
+					<tr>
+						<th scope="rowgroup" colspan="2">
+							{g.label}: {g.subtotal} points ({g.percent}%)
+						</th>
+					</tr>
+					{g.items.map((i) => (
+						<tr>
+							<td>{i.label}</td>
+							<td>{i.points}</td>
+						</tr>
+					))}
+				</tbody>
+			))
+		}
+		<tfoot>
+			<tr>
+				<th scope="row">Total</th>
+				<td><strong>{total}</strong></td>
+			</tr>
+		</tfoot>
+	</table>
+
+	<h2 id="schedule">Schedule</h2>
+	<ScheduleTable />
+
+	<h2 id="policies">Policies</h2>
+	<p>Course policies will be added here before the semester starts.</p>
+</StarlightPage>
+
+<style>
+	caption {
+		text-align: start;
+		padding-block-end: 0.5rem;
+	}
+</style>

@@ -5,8 +5,6 @@ weight: "Major assignment 25% (250 pts) + Project 45% (450 pts)"
 status: DRAFT v1 for instructor review
 ---
 
-# Course Project: Design and Build an Operational Agentic AI Workflow
-
 ## What you will do
 
 Over the semester you will take one real business process from **how it works today** to **an AI-assisted workflow that actually runs**. You will follow the same sequence professional process teams use:

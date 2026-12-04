@@ -48,7 +48,7 @@ weeks:
     start: 2027-01-25
     due: 2027-01-31
     module: M2 BPMN essentials
-    topics: [Why process models matter for agentic design, Events, tasks, gateways, sequence flows]
+    topics: [Why process models matter for agentic design, "Events, tasks, gateways, sequence flows"]
     lab: BPMN drills in Camunda Modeler
     due_items: [Quiz 1 (ungraded self-check), "P1 Proposal (team: signed Client Participation Agreement; individual: approved case)"]
 
@@ -56,7 +56,7 @@ weeks:
     start: 2027-02-01
     due: 2027-02-07
     module: M2 BPMN advanced
-    topics: [Pools, lanes, message flows, Data objects and stores, Rework and repetition, Team 1 defect hunt]
+    topics: ["Pools, lanes, message flows", Data objects and stores, Rework and repetition, Team 1 defect hunt]
     lab: "Lab 2: Routers and filters as gateways"
     due_items: [Minor 1 (BPMN model from business rules), "Team track: client kickoff interview held"]
 
@@ -64,7 +64,7 @@ weeks:
     start: 2027-02-08
     due: 2027-02-14
     module: M3 AI agents
-    topics: [What an AI agent is (model, tools, memory, loop), Common agent functions in organizational workflows]
+    topics: ["What an AI agent is (model, tools, memory, loop)", Common agent functions in organizational workflows]
     lab: "Lab 3: First Make AI Agent"
     due_items: []
 
@@ -72,7 +72,7 @@ weeks:
     start: 2027-02-15
     due: 2027-02-21
     module: M3 Locating and integrating agents
-    topics: [Finding open-source agents, tools and MCP servers, External data sources, Evaluation criteria]
+    topics: ["Finding open-source agents, tools and MCP servers", External data sources, Evaluation criteria]
     lab: "Lab 4: Integrate an MCP tool or external API"
     due_items: [Minor 2 (workflow shell from business rules)]
 
@@ -109,7 +109,7 @@ weeks:
     due: 2027-03-28
     notes: Easter Sun Mar 28 - consider Mon Mar 29 deadline
     module: M5 From model to workflow
-    topics: [Translating a BPMN to-be model into a Make scenario, Mapping tasks to human, agent and system]
+    topics: [Translating a BPMN to-be model into a Make scenario, "Mapping tasks to human, agent and system"]
     lab: null
     due_items: [P2 Workflow shell]
 
@@ -117,7 +117,7 @@ weeks:
     start: 2027-03-29
     due: 2027-04-04
     module: M6 Build
-    topics: [Configuring agents, tools, data and human checkpoints]
+    topics: ["Configuring agents, tools, data and human checkpoints"]
     lab: null
     due_items: [P3 Configured build, "Team track: peer evaluation #1 (feedback only)"]
 

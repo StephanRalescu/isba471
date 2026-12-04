@@ -1,0 +1,108 @@
+---
+/**
+ * ScheduleTable: the full term calendar, generated from schedule.yaml.
+ *
+ * Accessibility: a real <table> with a <caption>, column headers (scope="col")
+ * and the week number as a row header (scope="row"). On narrow screens the
+ * table scrolls inside a labelled region that is keyboard-focusable, so
+ * keyboard users can scroll it too.
+ */
+import { schedule, dueTime, formatDate, formatShortRange, href, weekId } from '../lib/schedule';
+---
+
+<div class="schedule-scroll" role="region" aria-labelledby="schedule-caption" tabindex="0">
+	<table class="schedule">
+		<caption id="schedule-caption">
+			{schedule.term} schedule. Weeks run Monday to Sunday. All deadlines are Sundays at {dueTime}.
+		</caption>
+		<thead>
+			<tr>
+				<th scope="col">Week</th>
+				<th scope="col">Dates</th>
+				<th scope="col">Module</th>
+				<th scope="col">Due</th>
+			</tr>
+		</thead>
+		<tbody>
+			{
+				schedule.weeks.map((item) =>
+					'week' in item ? (
+						<tr>
+							<th scope="row">{item.week}</th>
+							<td class="nowrap">{formatShortRange(item.start, item.due ?? item.end!)}</td>
+							<td>
+								<a href={href(`/weeks/${weekId(item.week)}/`)}>{item.buffer ? 'Buffer week' : item.module}</a>
+								{item.lab && <span class="lab">{item.lab}</span>}
+							</td>
+							<td>
+								{item.due_items.length ? (
+									<>
+										<span class="nowrap">{formatDate(item.due!)}:</span>
+										<ul>
+											{item.due_items.map((d) => (
+												<li>{d}</li>
+											))}
+										</ul>
+									</>
+								) : (
+									'Nothing due'
+								)}
+							</td>
+						</tr>
+					) : (
+						<tr class="break">
+							<th scope="row">–</th>
+							<td class="nowrap">{formatShortRange(item.start, item.end)}</td>
+							<td colspan="2">{item.break}: no classes or deadlines</td>
+						</tr>
+					),
+				)
+			}
+		</tbody>
+	</table>
+</div>
+
+<style>
+	.schedule-scroll {
+		overflow-x: auto;
+	}
+	.schedule {
+		display: table;
+		width: 100%;
+		border-collapse: collapse;
+		font-size: var(--sl-text-sm);
+	}
+	caption {
+		text-align: start;
+		padding-block-end: 0.5rem;
+		color: var(--sl-color-gray-3);
+	}
+	th,
+	td {
+		vertical-align: top;
+		text-align: start;
+		padding: 0.5rem 0.75rem;
+		border-bottom: 1px solid var(--sl-color-hairline-light);
+	}
+	tbody th {
+		font-weight: 600;
+	}
+	.nowrap {
+		white-space: nowrap;
+	}
+	.lab {
+		display: block;
+		color: var(--sl-color-gray-3);
+	}
+	ul {
+		margin: 0.25rem 0 0;
+		padding-inline-start: 1.1rem;
+	}
+	li + li {
+		margin-top: 0.25rem;
+	}
+	.break td,
+	.break th {
+		background: var(--sl-color-gray-6);
+	}
+</style>
