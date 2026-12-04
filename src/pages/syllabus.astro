@@ -25,8 +25,9 @@ const headings = [
 	<p>{schedule.course}. {schedule.term}.</p>
 
 	<h2 id="grading">Grading</h2>
+	<div class="table-scroll" role="region" aria-labelledby="points-caption" tabindex="0">
 	<table>
-		<caption>Points for each graded item. The course total is {total} points.</caption>
+		<caption id="points-caption">Points for each graded item. The course total is {total} points.</caption>
 		<thead>
 			<tr>
 				<th scope="col">Item</th>
@@ -57,6 +58,7 @@ const headings = [
 			</tr>
 		</tfoot>
 	</table>
+	</div>
 
 	<h2 id="schedule">Schedule</h2>
 	<ScheduleTable />

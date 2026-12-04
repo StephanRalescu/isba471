@@ -76,6 +76,18 @@ button[data-open-modal] > kbd {
 	display: none !important;
 }
 
+/*
+ * Wide tables scroll inside a keyboard-focusable region (.table-scroll), not on the
+ * table itself. Markdown tables get the wrapper from src/plugins/rehype-table-scroll.mjs.
+ */
+.table-scroll {
+	overflow-x: auto;
+}
+.sl-markdown-content .table-scroll > table {
+	display: table;
+	overflow: visible;
+}
+
 /* Respect reduced-motion preferences. */
 @media (prefers-reduced-motion: reduce) {
 	*,

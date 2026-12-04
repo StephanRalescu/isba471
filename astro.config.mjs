@@ -2,12 +2,14 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { weeks, weekId, weekTitle } from './src/lib/schedule.ts';
+import rehypeTableScroll from './src/plugins/rehype-table-scroll.mjs';
 
 // Published at https://stephanralescu.github.io/isba471/ (GitHub Pages project site).
 // Every internal link must respect `base`.
 export default defineConfig({
 	site: 'https://stephanralescu.github.io',
 	base: '/isba471',
+	markdown: { rehypePlugins: [rehypeTableScroll] },
 	integrations: [
 		starlight({
 			title: 'ISBA 471',
