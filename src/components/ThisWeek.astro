@@ -19,7 +19,7 @@ const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').re
 
 const items = [
 	...(week.lab ? [{ text: /^lab\b/i.test(week.lab) ? week.lab : `Lab: ${week.lab}`, track: 'both' }] : []),
-	...week.due_items.map((text) => ({ text, track: trackOf(text) })),
+	...week.due_items.map(({ text }) => ({ text, track: trackOf(text) })),
 ].map((item) => ({ ...item, key: `${week.week}:${slug(item.text)}` }));
 
 const hasTrackItems = items.some((i) => i.track !== 'both');

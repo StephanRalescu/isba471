@@ -1,0 +1,85 @@
+---
+/**
+ * ProjectMilestones: the project's milestone table. Week, due date and points come from
+ * schedule.yaml (looked up by due item id); the per-track descriptions come from the
+ * caller (the `milestones` frontmatter of assignments/project-spec.mdx).
+ * Descriptions may use **bold**.
+ *
+ * Accessibility: a real table with caption, column headers and row headers, inside a
+ * keyboard-focusable scroll region for narrow screens.
+ */
+import { dueItem, dueTime, formatDate, pointGroups, schedule } from '../lib/schedule';
+
+interface Props {
+	milestones: { due: string; deliverable: string; individual: string; team: string }[];
+}
+
+const rows = Astro.props.milestones.map((m) => {
+	const { week } = dueItem(m.due);
+	return { ...m, week, points: (schedule.points as Record<string, number>)[m.due] };
+});
+
+const groups = pointGroups
+	.map((g) => ({
+		label: g.label,
+		points: rows.filter((r) => g.items.some(([key]) => key === r.due)).reduce((a, r) => a + (r.points ?? 0), 0),
+	}))
+	.filter((g) => g.points > 0);
+const total = groups.reduce((a, g) => a + g.points, 0);
+const percent = Math.round((total / schedule.points.total) * 100);
+
+// "**bold** text" -> ["", "bold", " text"]: odd parts are bold.
+const parts = (text: string) => text.split(/\*\*(.+?)\*\*/);
+---
+
+<div class="table-scroll" role="region" aria-labelledby="milestones-caption" tabindex="0">
+	<table>
+		<caption id="milestones-caption">Project milestones. Deadlines are Sundays at {dueTime} unless noted.</caption>
+		<thead>
+			<tr>
+				<th scope="col">Week</th>
+				<th scope="col">Due</th>
+				<th scope="col">Deliverable</th>
+				<th scope="col">Points</th>
+				<th scope="col">Individual track</th>
+				<th scope="col">Team track</th>
+			</tr>
+		</thead>
+		<tbody>
+			{
+				rows.map((r) => (
+					<tr>
+						<th scope="row">{r.week.week}</th>
+						<td class="nowrap">
+							{formatDate(r.week.due!, { weekday: false })}
+							{r.week.due_moved && ` (${formatDate(r.week.due!, { long: true }).split(',')[0]})`}
+						</td>
+						<td>{r.points ? <strong>{r.deliverable}</strong> : r.deliverable}</td>
+						<td>{r.points ?? '–'}</td>
+						<td>{parts(r.individual).map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</td>
+						<td>{parts(r.team).map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</td>
+					</tr>
+				))
+			}
+		</tbody>
+		<tfoot>
+			<tr>
+				<td></td>
+				<td></td>
+				<th scope="row">Total</th>
+				<td><strong>{total}</strong></td>
+				<td colspan="2">{groups.map((g) => `${g.label} ${g.points}`).join(' + ')} = {percent}% of the course grade</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+
+<style>
+	caption {
+		text-align: start;
+		padding-block-end: 0.5rem;
+	}
+	.nowrap {
+		white-space: nowrap;
+	}
+</style>

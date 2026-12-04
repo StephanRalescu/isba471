@@ -4,7 +4,9 @@
  *
  * Rules checked: weeks are numbered 1..N in order, each week (and the break)
  * starts on a Monday exactly 7 days after the previous one, each deadline is
- * the Sunday that ends its week, and the point items add up to `total` (1000).
+ * the Sunday that ends its week (or the Monday after, only with `due_moved`),
+ * the point items add up to `total` (1000), due item ids are unique, and every
+ * graded item has a due item with the same id (so its due week is known).
  */
 import { parse } from 'yaml';
 import { z } from 'astro/zod';
@@ -12,17 +14,24 @@ import raw from '../../schedule.yaml?raw';
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected a YYYY-MM-DD date');
 
+// A due item is plain text, or { id, text } when other pages need to refer to it.
+const dueItemSchema = z.union([
+	z.string().transform((text) => ({ id: undefined as string | undefined, text })),
+	z.strictObject({ id: z.string().regex(/^[a-z0-9_]+$/, 'ids use a-z, 0-9 and _'), text: z.string() }),
+]);
+
 const weekSchema = z.strictObject({
 	week: z.number().int().positive(),
 	start: isoDate,
 	due: isoDate.optional(),
+	due_moved: z.string().optional(),
 	end: isoDate.optional(),
 	buffer: z.boolean().optional(),
 	notes: z.string().optional(),
 	module: z.string().optional(),
 	topics: z.array(z.string()).default([]),
 	lab: z.string().nullable().optional(),
-	due_items: z.array(z.string()).default([]),
+	due_items: z.array(dueItemSchema).default([]),
 });
 
 const breakSchema = z.strictObject({
@@ -42,6 +51,7 @@ const scheduleSchema = z.strictObject({
 
 export type Week = z.infer<typeof weekSchema>;
 export type Break = z.infer<typeof breakSchema>;
+export type DueItem = Week['due_items'][number];
 
 /** Point items, grouped for the syllabus. Every key must exist in schedule.yaml, and vice versa. */
 export const pointGroups = [
@@ -100,8 +110,12 @@ export function parseSchedule(text: string) {
 			} else {
 				if (!item.module) errors.push(`${name}: missing module`);
 				if (!item.due) errors.push(`${name}: missing due date`);
-				else if (daysBetween(item.start, item.due) !== 6) {
-					errors.push(`${name}: due ${item.due} is not the Sunday of that week`);
+				else if (item.due_moved ? daysBetween(item.start, item.due) !== 7 : daysBetween(item.start, item.due) !== 6) {
+					errors.push(
+						item.due_moved
+							? `${name}: a moved deadline (${item.due}) must be the Monday after the week`
+							: `${name}: due ${item.due} is not the Sunday of that week (to move it, add due_moved: <reason>)`,
+					);
 				}
 			}
 		} else if (daysBetween(item.start, item.end) !== 6) {
@@ -117,12 +131,32 @@ export function parseSchedule(text: string) {
 	for (const key of Object.keys(items)) if (!labelled.has(key)) errors.push(`points.${key} has no label in pointGroups`);
 	for (const key of labelled) if (!(key in items)) errors.push(`pointGroups lists ${key}, which is not in schedule.yaml`);
 
+	const ids = data.weeks.flatMap((w) => ('week' in w ? w.due_items.flatMap((d) => (d.id ? [d.id] : [])) : []));
+	for (const id of new Set(ids)) if (ids.indexOf(id) !== ids.lastIndexOf(id)) errors.push(`due item id ${id} is used twice`);
+	for (const key of Object.keys(items)) if (!ids.includes(key)) errors.push(`points.${key} has no due item with id: ${key}`);
+
 	if (errors.length) throw new Error(`schedule.yaml is invalid:\n- ${errors.join('\n- ')}`);
 	return data;
 }
 
 export const schedule = parseSchedule(raw);
 export const weeks = schedule.weeks.filter((item): item is Week => 'week' in item);
+
+/** Finds a due item by id, with its week. */
+export function dueItem(id: string) {
+	for (const week of weeks) {
+		const item = week.due_items.find((d) => d.id === id);
+		if (item) return { week, item };
+	}
+	throw new Error(`No due item with id "${id}" in schedule.yaml`);
+}
+
+/** Last day of a week: its Sunday (or the buffer week's end date). */
+export const weekEnd = (w: Week) => w.end ?? addDays(w.start, 6);
+
+function addDays(iso: string, days: number) {
+	return new Date(toDate(iso).getTime() + days * DAY).toISOString().slice(0, 10);
+}
 
 /** Two-digit week id used in URLs: 3 -> "03". */
 export const weekId = (week: number) => String(week).padStart(2, '0');

@@ -12,14 +12,14 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { Aside } from '@astrojs/starlight/components';
 import Deadline from '../../components/Deadline.astro';
 import ThisWeek from '../../components/ThisWeek.astro';
-import { weeks, weekId, weekTitle, formatRange, type Week } from '../../lib/schedule';
+import { weeks, weekEnd, weekId, weekTitle, formatRange, type Week } from '../../lib/schedule';
 
 export function getStaticPaths() {
 	return weeks.map((week) => ({ params: { week: weekId(week.week) }, props: { week } }));
 }
 
 const { week } = Astro.props as { week: Week };
-const end = week.due ?? week.end!;
+const end = weekEnd(week);
 
 const headings = [
 	...(week.buffer ? [] : [{ depth: 2, slug: 'this-week', text: 'This week' }]),

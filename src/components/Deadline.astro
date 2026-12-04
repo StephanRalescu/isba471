@@ -1,19 +1,18 @@
 ---
 /**
- * Deadline: renders the deadline for a week, from schedule.yaml.
- * Usage: <Deadline week={3} />  ->  "Sunday, January 31 at 11:59 PM ET"
+ * Deadline: renders a deadline from schedule.yaml, by due item id or by week.
+ * Usage: <Deadline id="p1_proposal" />  or  <Deadline week={3} />
+ *   -> "Sunday, January 31 at 11:59 PM ET"
  *
  * Accessibility: plain text inside <time>, with a machine-readable datetime.
  */
-import { weeks, formatDeadline, schedule } from '../lib/schedule';
+import { dueItem, weeks, formatDeadline, schedule } from '../lib/schedule';
 
-interface Props {
-	week: number;
-}
+type Props = { id: string; week?: never } | { week: number; id?: never };
 
-const { week } = Astro.props;
-const due = weeks.find((w) => w.week === week)?.due;
-if (!due) throw new Error(`Deadline: week ${week} has no due date in schedule.yaml`);
+const { id, week } = Astro.props;
+const due = id ? dueItem(id).week.due : weeks.find((w) => w.week === week)?.due;
+if (!due) throw new Error(`Deadline: no due date for ${id ? `id ${id}` : `week ${week}`} in schedule.yaml`);
 const time = schedule.due_time.split(' ')[0];
 ---
 

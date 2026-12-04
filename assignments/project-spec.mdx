@@ -3,7 +3,59 @@ title: "Course Project: Design and Build an Operational Agentic AI Workflow"
 course: ISBA 471 — Spring 2027
 weight: "Major assignment 25% (250 pts) + Project 45% (450 pts)"
 status: DRAFT v1 for instructor review
+milestones:
+  # Week, due date and points come from schedule.yaml (by due item id). Only the descriptions live here.
+  - due: track_survey
+    deliverable: Track survey
+    individual: Choose track
+    team: Choose track; list any client leads you have
+  - due: candidate_cases
+    deliverable: Setup
+    individual: Pick 2 candidate cases (or propose your own)
+    team: Teams announced; submit client lead list
+  - due: p1_proposal
+    deliverable: P1 Proposal
+    individual: Chosen process, why it matters, stakeholders, success measures
+    team: Same, **plus a signed Client Participation Agreement** and a scheduled kickoff interview
+  - due: client_kickoff
+    deliverable: Discovery
+    individual: Review case materials
+    team: "**Client kickoff interview held**; discovery notes uploaded"
+  - due: major_part_a_as_is
+    deliverable: "Major Part A: as-is model"
+    individual: As-is BPMN from case materials + discovery notes
+    team: As-is BPMN **validated by your client** (their written confirmation or corrections)
+  - due: major_part_b_pia_to_be
+    deliverable: "Major Part B: PIA + to-be model"
+    individual: PIA + to-be BPMN with human/agent/system labels
+    team: Same, **reviewed by your client**
+  - due: p2_shell
+    deliverable: P2 Workflow shell
+    individual: Make scenario skeleton that mirrors the to-be model
+    team: Same
+  - due: p3_configured_build
+    deliverable: P3 Configured build
+    individual: Agents, data, and checkpoints configured; runs on sample data
+    team: Same; **peer evaluation #1** (feedback only)
+  - due: p4_test_eval_log
+    deliverable: P4 Test & evaluation log
+    individual: Test cases, results, failures, fixes, cost notes
+    team: Same; **client walkthrough** of the build
+  - due: draft_video
+    deliverable: Draft video (optional)
+    individual: Optional feedback
+    team: "**Client acceptance demo**; draft video optional"
+  - due: p5_demo_video
+    deliverable: P5 Demo video
+    individual: 10-minute demo video
+    team: Same
+  - due: final_product
+    deliverable: Final product
+    individual: Workflow shared with instructor + documentation + individual reflection
+    team: Same; plus **peer evaluation #2** and the **client feedback form**
 ---
+
+import ProjectMilestones from '../src/components/ProjectMilestones.astro';
 
 ## What you will do
 
@@ -48,21 +100,7 @@ Your to-be workflow must include, at minimum:
 
 All deadlines are **Sundays at 11:59 PM ET** unless noted. All work ends **Sunday, April 25 (Week 14)**. Week 15 is a buffer week with no new deadlines.
 
-| Week | Due | Deliverable | Points | Individual track | Team track |
-|---|---|---|---|---|---|
-| 1 | Jan 17 | Track survey | — | Choose track | Choose track; list any client leads you have |
-| 2 | Jan 24 | Setup | — | Pick 2 candidate cases (or propose your own) | Teams announced; submit client lead list |
-| 3 | Jan 31 | **P1 Proposal** | 40 | Chosen process, why it matters, stakeholders, success measures | Same, **plus a signed Client Participation Agreement** and a scheduled kickoff interview |
-| 4 | Feb 7 | Discovery | — | Review case materials | **Client kickoff interview held**; discovery notes uploaded |
-| 7 | Feb 28 | **Major Part A: as-is model** | 75 | As-is BPMN from case materials + discovery notes | As-is BPMN **validated by your client** (their written confirmation or corrections) |
-| 9 | Mar 21 | **Major Part B: PIA + to-be model** | 175 | PIA + to-be BPMN with human/agent/system labels | Same, **reviewed by your client** |
-| 10 | Mar 28 | **P2 Workflow shell** | 70 | Make scenario skeleton that mirrors the to-be model | Same |
-| 11 | Apr 4 | **P3 Configured build** | 100 | Agents, data, and checkpoints configured; runs on sample data | Same; **peer evaluation #1** (feedback only) |
-| 12 | Apr 11 | **P4 Test & evaluation log** | 60 | Test cases, results, failures, fixes, cost notes | Same; **client walkthrough** of the build |
-| 13 | Apr 18 | Draft video (optional) | — | Optional feedback | **Client acceptance demo**; draft video optional |
-| 14 | Apr 25 | **P5 Demo video** | 70 | 10-minute demo video | Same |
-| 14 | Apr 25 | **Final product** | 110 | Workflow shared with instructor + documentation (90) + individual reflection (20) | Same; plus **peer evaluation #2** and the **client feedback form** |
-| | | **Total** | **700** | Major assignment 250 + Project 450 = 70% of the course grade | |
+<ProjectMilestones milestones={frontmatter.milestones} />
 
 ## Deliverable details
 

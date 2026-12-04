@@ -1,10 +1,10 @@
 ---
-// /project/: the course project spec, rendered from assignments/project-spec.md.
+// /project/: the course project spec, rendered from assignments/project-spec.mdx.
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { getEntry, render } from 'astro:content';
 
 const entry = await getEntry('assignments', 'project-spec');
-if (!entry) throw new Error('assignments/project-spec.md not found');
+if (!entry) throw new Error("assignments/project-spec.mdx not found");
 const { Content, headings } = await render(entry);
 ---
 

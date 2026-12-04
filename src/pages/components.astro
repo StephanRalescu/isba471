@@ -11,7 +11,7 @@ import ThisWeek from '../components/ThisWeek.astro';
 import Worksheet from '../components/Worksheet.astro';
 import { weeks } from '../lib/schedule';
 
-const sampleWeek = weeks.find((w) => w.due_items.some((d) => /track:/i.test(d)))!;
+const sampleWeek = weeks.find((w) => w.due_items.some((d) => /track:/i.test(d.text)))!;
 
 const headings = [
 	{ depth: 2, slug: 'deadline', text: 'Deadline' },

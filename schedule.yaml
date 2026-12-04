@@ -4,8 +4,12 @@
 # Rule: all content and graded work ends Sunday, April 25, 2027 (end of Week 14).
 #       Week 15 (Apr 26-30) is a buffer week. Finals week (May 1-7) is not used.
 # Weekly due time: Sunday 11:59 PM ET unless noted.
+# A deadline may move to the Monday after only with `due_moved: <reason>` (validated at build).
+#
+# Due items: a plain string, or `id` + `text`. Ids link items to other pages (the project
+# milestones table, <Deadline id="...">). A graded item's id must equal its key under `points`.
 # NKU calendar: first class day Mon Jan 11, 2027; spring break Mar 8-13; finals May 1-7.
-# Note: Easter is Sun Mar 28, 2027 (Week 10 deadline). Consider moving that deadline to Mon Mar 29.
+# Easter is Sun Mar 28, 2027: the Week 10 deadline moves to Mon Mar 29 (decided Dec 4, 2026).
 
 term: Spring 2027
 course: ISBA 471 Agentic AI Workflow Design & Development
@@ -33,7 +37,10 @@ weeks:
     module: M1 Course overview and introduction
     topics: [Course map and tracks, Business processes and organizational workflows, AI in business operations]
     lab: "Lab 0: Make account setup, first scenario (no AI)"
-    due_items: [Intro discussion, Track preference survey (individual vs team-with-client)]
+    due_items:
+      - "Intro discussion"
+      - id: track_survey
+        text: "Track preference survey (individual vs team-with-client)"
 
   - week: 2
     start: 2027-01-18
@@ -42,7 +49,11 @@ weeks:
     module: M1/M2 Agents in workflows; BPM lifecycle
     topics: [Specialized AI agents and their role in workflows, BPM lifecycle, Process identification and selection]
     lab: "Lab 1: Triggers and data mapping"
-    due_items: ["Team track: teams announced + client lead list", "Individual track: two candidate cases or own use case"]
+    due_items:
+      - id: teams_announced
+        text: "Team track: teams announced + client lead list"
+      - id: candidate_cases
+        text: "Individual track: two candidate cases or own use case"
 
   - week: 3
     start: 2027-01-25
@@ -50,7 +61,10 @@ weeks:
     module: M2 BPMN essentials
     topics: [Why process models matter for agentic design, "Events, tasks, gateways, sequence flows"]
     lab: BPMN drills in Camunda Modeler
-    due_items: [Quiz 1 (ungraded self-check), "P1 Proposal (team: signed Client Participation Agreement; individual: approved case)"]
+    due_items:
+      - "Quiz 1 (ungraded self-check)"
+      - id: p1_proposal
+        text: "P1 Proposal (team: signed Client Participation Agreement; individual: approved case)"
 
   - week: 4
     start: 2027-02-01
@@ -58,7 +72,11 @@ weeks:
     module: M2 BPMN advanced
     topics: ["Pools, lanes, message flows", Data objects and stores, Rework and repetition, Team 1 defect hunt]
     lab: "Lab 2: Routers and filters as gateways"
-    due_items: [Minor 1 (BPMN model from business rules), "Team track: client kickoff interview held"]
+    due_items:
+      - id: minor_1
+        text: "Minor 1 (BPMN model from business rules)"
+      - id: client_kickoff
+        text: "Team track: client kickoff interview held"
 
   - week: 5
     start: 2027-02-08
@@ -74,7 +92,9 @@ weeks:
     module: M3 Locating and integrating agents
     topics: ["Finding open-source agents, tools and MCP servers", External data sources, Evaluation criteria]
     lab: "Lab 4: Integrate an MCP tool or external API"
-    due_items: [Minor 2 (workflow shell from business rules)]
+    due_items:
+      - id: minor_2
+        text: "Minor 2 (workflow shell from business rules)"
 
   - week: 7
     start: 2027-02-22
@@ -82,7 +102,9 @@ weeks:
     module: M3 Agentic AI systems
     topics: [Interactions between agents, What an agentic system comprises, Horizontal vs vertical architectures]
     lab: "Lab 5: Open-source agent template (guided)"
-    due_items: ["Major Part A: as-is model (team: client-validated; individual: from case materials)"]
+    due_items:
+      - id: major_part_a_as_is
+        text: "Major Part A: as-is model (team: client-validated; individual: from case materials)"
 
   - week: 8
     start: 2027-03-01
@@ -90,7 +112,9 @@ weeks:
     module: M4 Human-AI ensembles
     topics: [What a human-AI ensemble is, The evolving role of the human-in-the-loop, Human-in-the-loop patterns]
     lab: "Lab 6: Approval step and human checkpoint"
-    due_items: [Minor 3 (configure nodes + external data source)]
+    due_items:
+      - id: minor_3
+        text: "Minor 3 (configure nodes + external data source)"
 
   - break: Spring break
     start: 2027-03-08
@@ -102,16 +126,21 @@ weeks:
     module: M4 Human orchestration
     topics: [Why human orchestration is needed, Governance and monitoring, Executable BPMN demo (Camunda), Agent-ify the Team 1 model]
     lab: null
-    due_items: ["Major Part B: process improvement analysis + to-be model (team: client-reviewed)"]
+    due_items:
+      - id: major_part_b_pia_to_be
+        text: "Major Part B: process improvement analysis + to-be model (team: client-reviewed)"
 
   - week: 10
     start: 2027-03-22
-    due: 2027-03-28
-    notes: Easter Sun Mar 28 - consider Mon Mar 29 deadline
+    due: 2027-03-29
+    due_moved: Easter Sunday
+    notes: "Easter is Sunday, March 28, so this week's deadline moves to Monday, March 29 at 11:59 PM ET."
     module: M5 From model to workflow
     topics: [Translating a BPMN to-be model into a Make scenario, "Mapping tasks to human, agent and system"]
     lab: null
-    due_items: [P2 Workflow shell]
+    due_items:
+      - id: p2_shell
+        text: "P2 Workflow shell"
 
   - week: 11
     start: 2027-03-29
@@ -119,7 +148,11 @@ weeks:
     module: M6 Build
     topics: ["Configuring agents, tools, data and human checkpoints"]
     lab: null
-    due_items: [P3 Configured build, "Team track: peer evaluation #1 (feedback only)"]
+    due_items:
+      - id: p3_configured_build
+        text: "P3 Configured build"
+      - id: peer_eval_1
+        text: "Team track: peer evaluation #1 (feedback only)"
 
   - week: 12
     start: 2027-04-05
@@ -127,7 +160,11 @@ weeks:
     module: M6 Test and evaluate
     topics: [Test cases, Failure handling, Cost and latency, Evaluating agent outputs]
     lab: null
-    due_items: ["P4 Test & evaluation log", "Team track: client walkthrough of the build"]
+    due_items:
+      - id: p4_test_eval_log
+        text: "P4 Test & evaluation log"
+      - id: client_walkthrough
+        text: "Team track: client walkthrough of the build"
 
   - week: 13
     start: 2027-04-12
@@ -135,7 +172,11 @@ weeks:
     module: M6 Harden and present
     topics: [Hardening, Documentation and handoff, Making a 10-minute demo video]
     lab: null
-    due_items: ["Draft demo video (optional, for feedback)", "Team track: client acceptance demo"]
+    due_items:
+      - id: draft_video
+        text: "Draft demo video (optional, for feedback)"
+      - id: client_acceptance
+        text: "Team track: client acceptance demo"
 
   - week: 14
     start: 2027-04-19
@@ -143,7 +184,13 @@ weeks:
     module: M7 Final delivery
     topics: []
     lab: null
-    due_items: [P5 10-minute demo video, Final product (workflow shared + documentation + individual reflection), "Team track: peer evaluation #2 (counts) + client feedback form"]
+    due_items:
+      - id: p5_demo_video
+        text: "P5 10-minute demo video"
+      - id: final_product
+        text: "Final product (workflow shared + documentation + individual reflection)"
+      - id: peer_eval_2
+        text: "Team track: peer evaluation #2 (counts) + client feedback form"
 
   - week: 15
     start: 2027-04-26
