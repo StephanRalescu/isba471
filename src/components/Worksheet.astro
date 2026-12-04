@@ -5,6 +5,8 @@
  *   <Worksheet id="w03-gateways" title="Gateway practice" assignment="Week 3 worksheet"
  *     questions={[{ id: 'q1', prompt: 'Name the gateway...', type: 'short' }, { id: 'q2', prompt: '...' }]} />
  *
+ * Without `assignment`, it's a practice worksheet: the intro says to export for your own copy.
+ *
  * Privacy: answers stay in this browser (localStorage, in try/catch). No network calls.
  * "Export JSON" downloads a file; "Export PDF" opens the print dialog (Save as PDF).
  *
@@ -27,8 +29,12 @@ const field = (q: string) => `ws-${id}-${q}`;
 	<fieldset>
 		<legend>{title}</legend>
 		<p class="intro">
-			Your answers are saved in this browser only. When you're done, export them and upload the file to
-			Canvas{assignment ? `: ${assignment}` : ''}.
+			Your answers are saved in this browser only.
+			{
+				assignment
+					? `When you're done, export them and upload the file to Canvas: ${assignment}.`
+					: 'Export them if you want to keep a copy.'
+			}
 		</p>
 
 		<div class="q">

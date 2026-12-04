@@ -1,0 +1,177 @@
+---
+/**
+ * GatewaySim: set the conditions, see which outgoing paths a BPMN gateway takes.
+ * Usage:
+ *   <GatewaySim type="exclusive" title="Approval needed?"
+ *     conditions={[{ id: 'big', label: 'Amount is over $1,000' }]}
+ *     paths={[{ label: 'Get manager approval', when: 'big' }, { label: 'Skip approval', default: true }]} />
+ *
+ * Rules (BPMN 2.0):
+ * - exclusive (XOR): the first path whose condition is true; otherwise the default path.
+ *   Overlapping true conditions are flagged, because a well-formed model never has them.
+ * - parallel (AND): every path, always. Conditions are ignored.
+ * - inclusive (OR): every path whose condition is true; otherwise the default path.
+ * With no true condition and no default path, the process is stuck: that is shown too.
+ *
+ * Accessibility: native checkboxes in a fieldset; the result is a list where each path says
+ * "taken" or "not taken" in words (with an icon), and a summary sentence is announced via
+ * aria-live. Nothing is stored or sent.
+ */
+interface Props {
+	type: 'exclusive' | 'parallel' | 'inclusive';
+	title: string;
+	conditions?: { id: string; label: string }[];
+	paths: { label: string; when?: string; default?: boolean }[];
+}
+
+const { type, title, conditions = [], paths } = Astro.props;
+const names = { exclusive: 'Exclusive (XOR) gateway', parallel: 'Parallel (AND) gateway', inclusive: 'Inclusive (OR) gateway' };
+const uid = `gs-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div class="gateway-sim not-content" data-type={type} data-paths={JSON.stringify(paths)}>
+	<p class="gs-title"><strong>{names[type]}:</strong> {title}</p>
+	{
+		conditions.length > 0 && (
+			<fieldset>
+				<legend>Set the conditions</legend>
+				{conditions.map((c) => (
+					<label>
+						<input type="checkbox" value={c.id} />
+						<span>{c.label}</span>
+					</label>
+				))}
+			</fieldset>
+		)
+	}
+	<p class="gs-heading" id={`${uid}-paths`}>Outgoing paths</p>
+	<ul class="gs-paths" aria-labelledby={`${uid}-paths`}>
+		{
+			paths.map((p) => (
+				<li>
+					<span class="gs-mark" aria-hidden="true" />
+					<span class="gs-label">{p.label}</span>
+					<span class="gs-when">
+						{type === 'parallel' ? '(always)' : p.default ? '(default path)' : `(if: ${conditions.find((c) => c.id === p.when)?.label ?? p.when})`}
+					</span>
+					<span class="gs-state" />
+				</li>
+			))
+		}
+	</ul>
+	<p class="gs-summary" aria-live="polite"></p>
+</div>
+
+<script>
+	type Path = { label: string; when?: string; default?: boolean };
+
+	document.querySelectorAll<HTMLElement>('.gateway-sim').forEach((sim) => {
+		const type = sim.dataset.type!;
+		const paths = JSON.parse(sim.dataset.paths!) as Path[];
+		const boxes = [...sim.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+		const items = [...sim.querySelectorAll<HTMLElement>('.gs-paths li')];
+		const summary = sim.querySelector<HTMLElement>('.gs-summary')!;
+
+		function update() {
+			const on = new Set(boxes.filter((b) => b.checked).map((b) => b.value));
+			const matching = paths.map((p, i) => (p.when && on.has(p.when) ? i : -1)).filter((i) => i >= 0);
+			const fallback = paths.findIndex((p) => p.default);
+			let taken: number[];
+			let note = '';
+
+			if (type === 'parallel') {
+				taken = paths.map((_, i) => i);
+				note = 'A parallel gateway takes every path, without checking conditions.';
+			} else if (matching.length) {
+				taken = type === 'exclusive' ? [matching[0]] : matching;
+				if (type === 'exclusive' && matching.length > 1) {
+					note = 'Warning: more than one condition is true. Exclusive conditions must never overlap; this simulator takes the first matching path.';
+				}
+			} else if (fallback >= 0) {
+				taken = [fallback];
+				note = 'No condition is true, so the default path is taken.';
+			} else {
+				taken = [];
+				note = 'No condition is true and there is no default path: the process is stuck here. Add a default path.';
+			}
+
+			items.forEach((li, i) => {
+				const isTaken = taken.includes(i);
+				li.dataset.taken = String(isTaken);
+				li.querySelector('.gs-mark')!.textContent = isTaken ? '✓' : '–';
+				li.querySelector('.gs-state')!.textContent = isTaken ? 'taken' : 'not taken';
+			});
+			const names = taken.map((i) => paths[i].label);
+			summary.textContent = `${names.length ? `Taken: ${names.join(', ')}.` : 'No path is taken.'} ${note}`.trim();
+		}
+
+		boxes.forEach((b) => b.addEventListener('change', update));
+		update();
+	});
+</script>
+
+<style>
+	.gateway-sim {
+		margin-block: 1.5rem;
+		padding: 1rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-inline-start: 4px solid var(--sl-color-accent);
+		border-radius: 0.25rem;
+	}
+	.gs-title {
+		margin: 0 0 0.75rem;
+		color: var(--sl-color-white);
+	}
+	fieldset {
+		border: 0;
+		padding: 0;
+		margin: 0 0 0.75rem;
+	}
+	legend,
+	.gs-heading {
+		font-weight: 600;
+		color: var(--sl-color-white);
+		margin: 0 0 0.35rem;
+	}
+	label {
+		display: flex;
+		gap: 0.5rem;
+		align-items: baseline;
+		margin-top: 0.25rem;
+	}
+	input {
+		accent-color: var(--sl-color-accent);
+	}
+	.gs-paths {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	.gs-paths li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.5rem;
+		align-items: baseline;
+		padding: 0.35rem 0.5rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.25rem;
+		margin-top: 0.35rem;
+	}
+	.gs-paths li[data-taken='true'] {
+		border-color: var(--sl-color-text-accent);
+		font-weight: 600;
+	}
+	.gs-mark {
+		inline-size: 1rem;
+	}
+	.gs-when {
+		color: var(--sl-color-gray-3);
+		font-weight: 400;
+	}
+	.gs-state {
+		margin-inline-start: auto;
+	}
+	.gs-summary {
+		margin: 0.75rem 0 0;
+	}
+</style>

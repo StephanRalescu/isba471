@@ -1,0 +1,69 @@
+---
+title: 'Lab: BPMN drills in Camunda Modeler'
+description: Install Camunda Modeler, rebuild the Week 3 example diagrams, and model a short process on your own.
+---
+
+import Callout from '../../../components/Callout.astro';
+
+**Week 3.** Practice, not submitted. Plan on about an hour.
+
+In this lab you'll install Camunda Modeler, a free tool for drawing BPMN diagrams, and practise the elements from Week 3: events, tasks, sequence flows and the three gateways. You'll use the same skills in Minor 1 next week.
+
+<Callout type="note" title="Why Camunda Modeler?">
+It's free, runs on Windows, macOS and Linux, and saves standard BPMN 2.0 files that any BPMN tool can open. Visio is also allowed for course assignments, but these drills use Camunda Modeler.
+</Callout>
+
+<Callout type="tip" title="If drawing with a mouse is a barrier for you">
+Contact Stephan through Canvas Inbox. You can describe a model in text instead, using the structure of the Week 3 worksheet.
+</Callout>
+
+## Part 1: Install
+
+1. Go to the [Camunda Modeler download page](https://camunda.com/download/modeler/) and download the version for your computer.
+2. Unpack the download (Windows and Linux) or open the disk image (macOS), then start Camunda Modeler.
+3. Create a new diagram: **File → New File → BPMN diagram**. If you're offered a choice between Camunda 8 and Camunda 7, pick either one. Both draw standard BPMN.
+
+## Part 2: A quick tour
+
+- **Palette**, on the left: the elements you can draw. Click one, then click the canvas to place it.
+- **Context pad**: select an element and a small set of icons appears next to it. Use it to append the next element. The flow arrow is added for you.
+- **Change type**: select an element and click the wrench icon to turn it into another kind. For example, turn a gateway into a parallel gateway.
+- **Labels**: double-click an element or a flow to type its label.
+- **Save**: **File → Save File As…** saves a `.bpmn` file. Keep your drill files; you'll reuse them.
+- **Export a picture**: **File → Export As Image** saves a PNG or SVG of your diagram.
+
+## Part 3: Drills
+
+Each drill rebuilds a diagram from [Week 3](../../weeks/03/). Try to draw it from the description first, then compare it with the diagram on the Week 3 page.
+
+### Drill 1: a straight sequence
+
+Model the order process. Start event "Order received"; tasks "Check stock", "Pack goods", "Ship order", "Send invoice"; end event "Order fulfilled".
+
+Then improve it: shipping and invoicing don't depend on each other. Put them between a parallel split and a parallel join.
+
+### Drill 2: an exclusive decision
+
+Model the purchase request. After "Review request", an exclusive gateway asks "Amount over $1,000?". "Yes" leads to "Get manager approval"; "No" skips it. Merge the two paths with an exclusive gateway before "Place order".
+
+Then extend it: the manager can also reject the request. Add a second exclusive gateway after the approval, with a path to a new end event, "Request rejected".
+
+### Drill 3: parallel work
+
+Model the onboarding process: after "Offer accepted", three tasks run at the same time ("Set up laptop", "Create payroll record", "Book orientation session"), then "Send welcome email".
+
+Then break it on purpose: replace the parallel join with an exclusive merge. Walk a token through. How many welcome emails go out? Change it back.
+
+### Drill 4: model it yourself
+
+Model the study room booking process from the [Week 3 worksheet](../../weeks/03/#practice-worksheet-from-story-to-model). This time there's no picture to compare with. Use the checklist below.
+
+## Check your model
+
+Before you call a model done, check that:
+
+- there is a start event, and every path reaches an end event;
+- every task is named with a verb and a noun, and every event as a state;
+- every exclusive or inclusive gateway asks a question, and its outgoing flows are labelled with answers;
+- every split is closed by a join of the same type;
+- walking a token from the start, it never gets stuck and nothing runs twice by accident.

@@ -31,6 +31,7 @@ export default defineConfig({
 					label: 'Weeks',
 					items: weeks.map((w) => ({ label: weekTitle(w), link: `/weeks/${weekId(w.week)}/` })),
 				},
+				{ label: 'Labs', items: [{ label: 'Week 3: BPMN drills', link: '/labs/bpmn-drills/' }] },
 				{ label: 'Accessibility', link: '/accessibility/' },
 			],
 		}),

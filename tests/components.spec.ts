@@ -95,3 +95,24 @@ test('CourseVideo: placeholder plus a transcript from the VTT', async ({ page })
 	await expect(paragraphs).toHaveCount(2);
 	await expect(paragraphs.first()).toContainText('This is a sample transcript.');
 });
+
+test('GatewaySim (Week 3): exclusive, parallel and inclusive rules', async ({ page }) => {
+	await page.goto('weeks/03/');
+	const [xor, and, or] = await page.locator('.gateway-sim').all();
+	const taken = (sim: typeof xor) => sim.locator('li[data-taken="true"] .gs-label').allTextContents();
+
+	expect(await taken(xor)).toEqual(['Place order without approval']); // default path
+	await xor.getByLabel('Amount is over $1,000').check();
+	expect(await taken(xor)).toEqual(['Get manager approval']);
+	await expect(xor.locator('.gs-summary')).toContainText('Taken: Get manager approval.');
+
+	expect(await taken(and)).toHaveLength(3); // parallel: every path
+
+	expect(await taken(or)).toEqual(['Mail a letter']);
+	await or.getByLabel('Customer opted in to email').check();
+	await or.getByLabel('Customer opted in to text messages').check();
+	expect(await taken(or)).toEqual(['Send email', 'Send text message']);
+	await expect(or.locator('li').first()).toContainText('taken');
+
+	await expect(page.locator('figure.bpmn .bjs-powered-by')).toHaveCount(4);
+});

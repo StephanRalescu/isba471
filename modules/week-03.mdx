@@ -1,0 +1,258 @@
+---
+week: 3
+objectives:
+  - Explain why an explicit process model comes before any agentic workflow design.
+  - Identify the start events, end events, tasks and sequence flows in a written process description.
+  - Choose between exclusive, parallel and inclusive gateways, and model each split with the matching join.
+  - Apply BPMN labelling conventions to tasks, events, gateways and flows.
+  - Draw and save a BPMN diagram in Camunda Modeler.
+readings:
+  - title: Dumas, La Rosa, Mendling & Reijers, Fundamentals of Business Process Management, 2nd ed. (Springer, 2018), Chapter 3, Essential Process Modeling
+    url: https://link.springer.com/book/10.1007/978-3-662-56509-4
+    detail: Read the whole chapter. Lessons 2 to 4 below follow its order
+---
+
+import BpmnViewer from '../src/components/BpmnViewer.astro';
+import Callout from '../src/components/Callout.astro';
+import Deadline from '../src/components/Deadline.astro';
+import GatewaySim from '../src/components/GatewaySim.astro';
+import SelfCheck from '../src/components/SelfCheck.astro';
+import Worksheet from '../src/components/Worksheet.astro';
+
+{/*
+  Each "## Lesson N: ..." section is also the narration script for that lesson's video
+  (3 to 6 minutes read aloud). Components inside a lesson are shown on screen, not read.
+*/}
+
+## Lesson 1: Why process models matter for agentic design
+
+This course is about putting AI agents to work inside real business processes. Before we can do that, we need a clear picture of the process itself. That picture is a process model.
+
+Think about what an agent needs in order to help. It needs to know where its work starts and where it ends. It needs to know what information it receives, and what it must hand on to the next person or system. It needs to know which decisions it is allowed to make, and which decisions belong to a human. None of that is visible in a vague description like "the agent handles refunds". All of it is visible in a good model.
+
+A process model is a diagram of the work: the steps, the order they happen in, the decisions along the way, and the start and end of the whole thing. In this course we use BPMN, Business Process Model and Notation. It's an international standard, so a model you draw here can be read by an analyst, a developer, or a manager anywhere. And because BPMN is precise, software can read it too. Some platforms run BPMN models directly.
+
+Models matter for agentic design in three ways.
+
+First, a model shows you where an agent fits. When you can see every task, you can ask of each one: should a human do this, should an agent do this, or should a plain system do it? Your course project asks exactly that question.
+
+Second, a model shows you where things can go wrong. Every decision point is a place where an agent might choose badly. Every hand-off is a place where information might get lost. Those are the spots where you will later put checks and human approvals.
+
+Third, a model is a shared language. The people who do the work, the people who build the workflow, and the people who answer for the results can all point at the same diagram and agree, or disagree, about what really happens.
+
+There is a trap to avoid. If you automate a process you don't understand, you usually get the same confusion, only faster. That's why professional teams follow a sequence: first model the process as it works today, the as-is model; then analyse its problems; then design the improved to-be model. You will follow that same sequence in your project. This week gives you the core of the language you need for the first step.
+
+## Lesson 2: Events, tasks and sequence flows
+
+BPMN has a small core vocabulary. This week we cover the four elements you will use in almost every model: events, tasks, sequence flows and gateways. This lesson covers the first three.
+
+An **event** is something that happens. It takes no time. A **start event**, drawn as a circle with a thin border, marks where the process begins: "Order received", for example. An **end event**, a circle with a thick border, marks where the process finishes: "Order fulfilled". A process can have more than one end event when it can finish in different ways, such as "Order fulfilled" and "Order cancelled". There are also intermediate events, drawn with a double border, for things that happen along the way. We'll meet those next week.
+
+A **task** is a unit of work that someone or something performs. It is drawn as a rectangle with rounded corners. A task takes time, and it is done by a person, a system or, in this course, sometimes an agent. "Check stock" is a task. "Pack goods" is a task.
+
+A **sequence flow** is a solid arrow from one element to the next. It shows order: when one task finishes, the flow leads to whatever comes next. Sequence flows connect elements inside one process. They never jump between organisations. Next week you'll see message flows for that.
+
+Here is a simple order process that uses only these three elements.
+
+<BpmnViewer
+	src="w03-order.bpmn"
+	title="Order fulfilment: a simple sequence"
+	description="Start event “Order received”, then four tasks in a row: “Check stock”, “Pack goods”, “Ship order” and “Send invoice”, then end event “Order fulfilled”. Sequence flows connect each element to the next. There are no decisions."
+/>
+
+Read it from left to right. An order arrives. Someone checks the stock, packs the goods, ships the order and sends the invoice. Then the order is fulfilled.
+
+A useful way to read any model is to imagine a **token**, like a coin, moving along the arrows. The start event puts a token on its outgoing flow. Each task takes the token in, does its work, and passes it on. When the token reaches an end event, that run of the process, which we call a case, is finished. Tokens become important in the next lesson, because gateways are all about what happens to them.
+
+Two things are missing from this model. It never checks whether the stock is actually there, and it insists on shipping before invoicing, even though those two tasks don't depend on each other. Gateways fix both. That's next.
+
+## Lesson 3: Gateways: decide, split and join
+
+A **gateway** is a diamond. It controls where the token goes. A gateway with one incoming flow and several outgoing flows is a **split**. A gateway with several incoming flows and one outgoing flow is a **join**, or merge. BPMN has three gateways you'll use all the time, and each one splits and joins in its own way.
+
+### Exclusive gateway: choose one path
+
+The **exclusive gateway**, or XOR, is drawn as a diamond with an X inside. At a split, it sends the token down exactly one outgoing path: the one whose condition is true. Label the gateway with a question, and label each outgoing flow with an answer.
+
+<BpmnViewer
+	src="w03-xor.bpmn"
+	title="Purchase request: exclusive split and merge"
+	description="Start event “Purchase request received”, then task “Review request”, then an exclusive gateway labelled “Amount over $1,000?”. The “Yes” flow leads to task “Get manager approval”; the “No” flow (the default flow) skips it. Both paths meet at an exclusive merge gateway, then task “Place order” and end event “Order placed”."
+/>
+
+Here, large purchases need a manager's approval and small ones don't. After the decision, the two paths come back together at an exclusive merge. A merge simply passes on whichever token arrives. It doesn't wait, because only one path was taken.
+
+Try it. Change the condition and watch which path the gateway takes.
+
+<GatewaySim
+	type="exclusive"
+	title="Amount over $1,000?"
+	conditions={[{ id: 'big', label: 'Amount is over $1,000' }]}
+	paths={[
+		{ label: 'Get manager approval', when: 'big' },
+		{ label: 'Place order without approval', default: true },
+	]}
+/>
+
+The "No" path here is a **default flow**: the path taken when no other condition is true. In BPMN it's marked with a small slash across the start of the arrow. A default flow guarantees the token always has somewhere to go.
+
+### Parallel gateway: do all of these
+
+The **parallel gateway**, or AND, has a plus sign inside. At a split, it sends a token down every outgoing path at once. It checks no conditions, so its flows carry no labels. At a join, it waits until a token has arrived from every incoming path, and only then continues. This is called synchronisation.
+
+<BpmnViewer
+	src="w03-and.bpmn"
+	title="New employee onboarding: parallel split and join"
+	description="Start event “Offer accepted”, then a parallel split gateway with three outgoing flows to tasks “Set up laptop”, “Create payroll record” and “Book orientation session”. All three flow into a parallel join gateway, followed by task “Send welcome email” and end event “Employee onboarded”."
+/>
+
+IT sets up the laptop, HR creates the payroll record, and someone books the orientation session, all at the same time. The welcome email goes out only once all three are done. Remember the order process from Lesson 2? Shipping and invoicing could be modelled the same way.
+
+<GatewaySim
+	type="parallel"
+	title="Start onboarding"
+	paths={[{ label: 'Set up laptop' }, { label: 'Create payroll record' }, { label: 'Book orientation session' }]}
+/>
+
+### Inclusive gateway: one or more
+
+The **inclusive gateway**, or OR, has a circle inside. At a split, it takes every path whose condition is true: one, several or all of them. At a join, it waits for every path that was actually taken, and no others.
+
+<BpmnViewer
+	src="w03-or.bpmn"
+	title="Shipping notification: inclusive split and join"
+	description="Start event “Order shipped”, then an inclusive gateway labelled “Contact preferences?”. Its flows are “Email opted in” to task “Send email”, “Text opted in” to task “Send text message”, and the default flow “Neither” to task “Mail a letter”. The three paths meet at an inclusive join, then task “Log notification” and end event “Customer notified”."
+/>
+
+A customer can choose email, text, both, or neither. Tick different combinations and see what happens.
+
+<GatewaySim
+	type="inclusive"
+	title="Contact preferences?"
+	conditions={[
+		{ id: 'email', label: 'Customer opted in to email' },
+		{ id: 'text', label: 'Customer opted in to text messages' },
+	]}
+	paths={[
+		{ label: 'Send email', when: 'email' },
+		{ label: 'Send text message', when: 'text' },
+		{ label: 'Mail a letter', default: true },
+	]}
+/>
+
+### Splits need matching joins
+
+Here is the rule that prevents most modelling mistakes: **close every split with a join of the same type.** If you mix them, the tokens misbehave.
+
+Suppose an exclusive split sends one token down one path, but the paths meet at a parallel join. The parallel join waits for a token from every incoming path, and the other tokens never come. The case is stuck forever. That's called a deadlock.
+
+Now the reverse. A parallel split sends tokens down three paths, but they meet at an exclusive merge. The merge passes on each token as it arrives, so everything after it runs three times. Three welcome emails!
+
+When you check a model, follow the tokens through every gateway and ask: does each join get exactly the tokens it expects?
+
+## Lesson 4: Modelling well
+
+A model is only useful if other people can read it. BPMN gives you the symbols; a few conventions make your models clear.
+
+**Name tasks with a verb and a noun.** "Check stock", "Send invoice", "Review request". The verb says what is done, the noun says to what. Avoid vague names like "Stock" or "Processing".
+
+**Name events as states.** Use a noun and a past participle: "Order received", "Invoice sent", "Request declined". An event is something that has happened, not something to do.
+
+**Label exclusive and inclusive gateways with a question,** and label each outgoing flow with an answer: "Amount over $1,000?" with "Yes" and "No". Parallel gateways need no label.
+
+**Give every process a start and an end.** Every element should be reachable from the start event, and every path should reach an end event. No loose ends.
+
+**Keep it readable.** Let the flow run left to right. Avoid crossing lines where you can. If a model grows past about fifteen tasks, it is probably trying to say too much at once. Next week you'll learn how to break it up.
+
+**Model what really happens.** For an as-is model, draw the process people actually follow, including the workarounds, not the one in the policy manual. That honesty is what makes the later analysis worth doing.
+
+Finally, check your work the way a machine would. Put an imaginary token on the start event and walk it through every path. If it gets stuck, or splits and never comes back together, you've found a problem worth fixing.
+
+## Lab: BPMN drills in Camunda Modeler
+
+This week's lab gets you drawing. You'll install Camunda Modeler, a free BPMN tool, rebuild this week's example diagrams, and then model a short process on your own.
+
+[Open the lab: BPMN drills in Camunda Modeler](../../labs/bpmn-drills/)
+
+## Quiz 1 (self-check)
+
+These questions aren't graded. Use them to check your understanding before you move on.
+
+<SelfCheck
+	question="1. Which shape represents a task in BPMN?"
+	options={[
+		{ text: 'A rectangle with rounded corners', correct: true, feedback: 'A task is a unit of work, drawn as a rounded rectangle.' },
+		{ text: 'A diamond', feedback: 'A diamond is a gateway. It routes the flow but does no work.' },
+		{ text: 'A circle', feedback: 'A circle is an event: something that happens, taking no time.' },
+	]}
+/>
+
+<SelfCheck
+	question="2. A gateway is labelled “Amount over $1,000?” and its two outgoing flows are labelled “Yes” and “No”. Which type of gateway is it?"
+	options={[
+		{ text: 'Exclusive (XOR)', correct: true, feedback: 'A yes-or-no question leads down exactly one path.' },
+		{ text: 'Parallel (AND)', feedback: 'A parallel gateway checks no conditions; it takes every path.' },
+		{ text: 'Inclusive (OR)', feedback: 'Yes and No can never both be true, so only one path can ever be taken. That is an exclusive gateway.' },
+	]}
+/>
+
+<SelfCheck
+	question="3. A parallel split starts three tasks. What does the parallel join after them do?"
+	options={[
+		{ text: 'It waits until all three tasks have finished, then continues once', correct: true, feedback: 'That is synchronisation: the join waits for a token from every incoming path.' },
+		{ text: 'It continues as soon as the first task finishes', feedback: 'That is what an exclusive merge would do, and the next steps would then run three times.' },
+		{ text: 'It picks one of the three tasks to keep', feedback: 'Joins don’t pick. A parallel join waits for every incoming path.' },
+	]}
+/>
+
+<SelfCheck
+	question="4. A customer can ask to be notified by email, by text message, or both. Which gateway splits the flow?"
+	options={[
+		{ text: 'Inclusive (OR)', correct: true, feedback: 'One or more paths can be taken, depending on the conditions.' },
+		{ text: 'Exclusive (XOR)', feedback: 'An exclusive gateway takes exactly one path, so “both” would be impossible.' },
+		{ text: 'Parallel (AND)', feedback: 'A parallel gateway would always send both, even to a customer who chose only one.' },
+	]}
+/>
+
+<SelfCheck
+	question="5. Which is the best label for a task?"
+	options={[
+		{ text: 'Check stock', correct: true, feedback: 'A verb and a noun: it says what is done, and to what.' },
+		{ text: 'Stock', feedback: 'A noun alone doesn’t say what work is done.' },
+		{ text: 'Stock checked', feedback: 'That is a state, so it’s a good name for an event, not a task.' },
+	]}
+/>
+
+<SelfCheck
+	question="6. An exclusive split sends the flow down one of two paths, and the two paths meet at a parallel join. What happens?"
+	options={[
+		{ text: 'The process gets stuck: the join waits for a token that never comes', correct: true, feedback: 'That is a deadlock. Close an exclusive split with an exclusive merge.' },
+		{ text: 'The process continues normally', feedback: 'The parallel join waits for both paths, but only one path ever gets a token.' },
+		{ text: 'Everything after the join runs twice', feedback: 'That happens in the reverse case: a parallel split closed by an exclusive merge.' },
+	]}
+/>
+
+## Practice worksheet: from story to model
+
+Read the process description, then answer the questions. Your answers here will help with Drill 4 in the lab.
+
+> Students book study rooms through the library website. When a request arrives, the system checks whether a room is free at the requested time. If no room is free, the system emails the student that the request is declined, and the process ends. If a room is free and the group has more than six people, a librarian reviews the request first; if the librarian declines it, the student gets the same decline email. Once a request is approved, either automatically for small groups or by the librarian, the system reserves the room. Then, at the same time, it emails a confirmation to the student and adds the booking to the front-desk calendar. The process ends when both are done.
+
+<Worksheet
+	id="w03-study-room"
+	title="Week 3 worksheet: study room booking"
+	questions={[
+		{ id: 'start', prompt: 'What is the start event? Give its label.', type: 'short' },
+		{ id: 'tasks', prompt: 'List every task, each named with a verb and a noun.' },
+		{ id: 'decisions', prompt: 'Where are the decisions? For each one, give the gateway type, its question label and the labels of its outgoing flows.' },
+		{ id: 'parallel', prompt: 'Which tasks happen at the same time? Which gateway type splits them, and which joins them?' },
+		{ id: 'ends', prompt: 'How many end events does the model need? Give each one a label.', type: 'short' },
+		{ id: 'agent', prompt: 'Name one task an AI agent could do in this process, and one point where a human should stay in the loop. Explain why.' },
+	]}
+/>
+
+## Due this week
+
+<Callout type="canvas" title="Submit in Canvas: P1 Proposal">
+Your project proposal is due <Deadline id="p1_proposal" />. Team track: attach the signed Client Participation Agreement. See [P1 Proposal](../../project/#p1-proposal-week-3--40-pts) for what to include.
+</Callout>
