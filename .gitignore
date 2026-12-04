@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+
+# build output and generated types
+dist/
+.astro/
+
+# test output
+test-results/
+playwright-report/
+
+# large media: videos live in GitHub Release assets, never in git
+*.mp4
+*.mov
+*.m4v
+*.webm
+*.mkv
+*.wav
+*.aiff
+*.zip
+
+# logs
+npm-debug.log*
+
+# environment variables
+.env
+.env.*
+
+# macOS
+.DS_Store
+
+# local editor settings
+.vscode/
