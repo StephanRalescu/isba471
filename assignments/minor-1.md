@@ -47,7 +47,7 @@ The university's IT Help Desk lends laptops to students for up to two weeks. *(T
 
 ## What to submit
 
-{/* VERIFY-STUDIO: P1 (Submit button and assignment list) */}
+<!-- VERIFY-STUDIO: P1 (Submit button and assignment list) -->
 
 1. **Your model, in Workflow Studio.** Build it in your personal workspace, run **Check**, then press **Submit** and choose **Minor 1**. Submitting saves a frozen copy for grading; you can keep editing afterwards, and you can submit again before the deadline (the last submission counts).
 2. **Your assumptions note, in Canvas.** Upload it to the Minor 1 assignment: one or two sentences for each place where the rules were silent or unclear, in a text file or a PDF.
