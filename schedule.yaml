@@ -3,6 +3,7 @@
 #
 # Rule: all content and graded work ends Sunday, April 25, 2027 (end of Week 14).
 #       Week 15 (Apr 26-30) is a buffer week. Finals week (May 1-7) is not used.
+# Platform: Workflow Studio (course-built, BPMN-native). Weeks 1-3 use modeling + sharing only; workflows first RUN in Week 4.
 # Weekly due time: Sunday 11:59 PM ET unless noted.
 # A deadline may move to the Monday after only with `due_moved: <reason>` (validated at build).
 #
@@ -36,7 +37,7 @@ weeks:
     due: 2027-01-17
     module: M1 Course overview and introduction
     topics: [Course map and tracks, Business processes and organizational workflows, AI in business operations]
-    lab: "Lab 0: Make account setup, first scenario (no AI)"
+    lab: "Lab 0: Sign in to Workflow Studio, tour your workspace, draw a first BPMN diagram"
     due_items:
       - "Intro discussion"
       - id: track_survey
@@ -48,7 +49,7 @@ weeks:
     notes: MLK Day Mon Jan 18 (university closed)
     module: M1/M2 Agents in workflows; BPM lifecycle
     topics: [Specialized AI agents and their role in workflows, BPM lifecycle, Process identification and selection]
-    lab: "Lab 1: Triggers and data mapping"
+    lab: "Lab 1: Team workspaces, versions, and submitting a model"
     due_items:
       - id: teams_announced
         text: "Team track: teams announced + client lead list"
@@ -60,7 +61,7 @@ weeks:
     due: 2027-01-31
     module: M2 BPMN essentials
     topics: [Why process models matter for agentic design, "Events, tasks, gateways, sequence flows"]
-    lab: BPMN drills in Camunda Modeler
+    lab: BPMN drills in Workflow Studio (canvas and Outline view)
     due_items:
       - "Quiz 1 (ungraded self-check)"
       - id: p1_proposal
@@ -71,7 +72,7 @@ weeks:
     due: 2027-02-07
     module: M2 BPMN advanced
     topics: ["Pools, lanes, message flows", Data objects and stores, Rework and repetition, Team 1 defect hunt]
-    lab: "Lab 2: Routers and filters as gateways"
+    lab: "Lab 2: First executable workflow: start events, system tasks, gateways (FEEL), run trace"
     due_items:
       - id: minor_1
         text: "Minor 1 (BPMN model from business rules)"
@@ -83,7 +84,7 @@ weeks:
     due: 2027-02-14
     module: M3 AI agents
     topics: ["What an AI agent is (model, tools, memory, loop)", Common agent functions in organizational workflows]
-    lab: "Lab 3: First Make AI Agent"
+    lab: "Lab 3: First AI agent task (instructions, output fields, transcript)"
     due_items: []
 
   - week: 6
@@ -91,7 +92,7 @@ weeks:
     due: 2027-02-21
     module: M3 Locating and integrating agents
     topics: ["Finding open-source agents, tools and MCP servers", External data sources, Evaluation criteria]
-    lab: "Lab 4: Integrate an MCP tool or external API"
+    lab: "Lab 4: Tools, MCP servers, and external data (HTTP + data tables)"
     due_items:
       - id: minor_2
         text: "Minor 2 (workflow shell from business rules)"
@@ -101,7 +102,7 @@ weeks:
     due: 2027-02-28
     module: M3 Agentic AI systems
     topics: [Interactions between agents, What an agentic system comprises, Horizontal vs vertical architectures]
-    lab: "Lab 5: Open-source agent template (guided)"
+    lab: "Lab 5: Find, evaluate, and integrate an open-source agent tool (MCP)"
     due_items:
       - id: major_part_a_as_is
         text: "Major Part A: as-is model (team: client-validated; individual: from case materials)"
@@ -111,7 +112,7 @@ weeks:
     due: 2027-03-07
     module: M4 Human-AI ensembles
     topics: [What a human-AI ensemble is, The evolving role of the human-in-the-loop, Human-in-the-loop patterns]
-    lab: "Lab 6: Approval step and human checkpoint"
+    lab: "Lab 6: Human tasks and the task inbox (human-in-the-loop)"
     due_items:
       - id: minor_3
         text: "Minor 3 (configure nodes + external data source)"
@@ -136,7 +137,7 @@ weeks:
     due_moved: Easter Sunday
     notes: "Easter is Sunday, March 28, so this week's deadline moves to Monday, March 29 at 11:59 PM ET."
     module: M5 From model to workflow
-    topics: [Translating a BPMN to-be model into a Make scenario, "Mapping tasks to human, agent and system"]
+    topics: [Making a BPMN to-be model executable in Workflow Studio, Assigning task types (human / agent / system)]
     lab: null
     due_items:
       - id: p2_shell

@@ -31,7 +31,7 @@ milestones:
     team: Same, **reviewed by your client**
   - due: p2_shell
     deliverable: P2 Workflow shell
-    individual: Make scenario skeleton that mirrors the to-be model
+    individual: Executable skeleton of your to-be model in Studio
     team: Same
   - due: p3_configured_build
     deliverable: P3 Configured build
@@ -64,10 +64,10 @@ Over the semester you will take one real business process from **how it works to
 1. **Discover** the current process and model it as it is (**as-is model**, BPMN 2.0).
 2. **Analyze** where it wastes time, makes errors, or frustrates people (**process improvement analysis**, PIA).
 3. **Redesign** it as a **to-be model** that assigns each task to a **human**, an **AI agent**, or a **system**.
-4. **Build** the to-be model as an operational workflow in Make.
+4. **Build** the to-be model into an operational workflow in **Workflow Studio**, the course workflow platform. In Studio, your BPMN to-be model isn't just a picture: you make it executable and run it.
 5. **Test, document, and demonstrate** it in a 10-minute video.
 
-The **Major assignment** (steps 1–3) produces the blueprint. The **Project** (steps 4–5) builds it.
+The **Major assignment** (steps 1–3) produces the design. The **Project** (steps 4–5) builds it.
 
 ## Choose your track (Week 1 survey)
 
@@ -89,12 +89,12 @@ Your to-be workflow must include, at minimum:
 
 | Element | Individual | Team |
 |---|---|---|
-| AI agent steps (a Make AI Agent or LLM-based decision step) | 1 | 2 or more, or a multi-agent pattern |
+| AI agent tasks (Studio agent task) | 1 | 2 or more, or a multi-agent pattern |
 | External data source or open-source tool/agent integration (API, MCP server, database, sheet) | 1 | 2 or more |
 | Human-in-the-loop checkpoints (approval, review, or escalation) | 1 | 2 or more |
 | Error/exception path (what happens when the agent is wrong or a call fails) | Required | Required, plus logging/monitoring |
 | Client acceptance | — | Required (Week 13) |
-| Handoff package for the process owner | Documentation | Documentation + exported blueprint + BPMN files for the client |
+| Handoff package for the process owner | Documentation | Documentation + exported BPMN files (with Studio configuration) + run evidence for the client |
 
 ## Milestones and points
 
@@ -115,7 +115,7 @@ One to two pages:
 **Team track:** attach the signed **Client Participation Agreement** and the kickoff interview date.
 
 ### Major Part A — As-is model (Week 7) — 75 pts
-- A BPMN 2.0 as-is model (Camunda Modeler .bpmn file, or Visio .vsdx) with pools/lanes for the roles involved, the events, tasks, gateways, data objects/stores, and rework loops that really occur.
+- A BPMN 2.0 as-is model, built in Workflow Studio (Visio .vsdx also accepted) with pools/lanes for the roles involved, the events, tasks, gateways, data objects/stores, and rework loops that really occur.
 - Discovery notes: who you spoke with, or which case materials you used, and what you learned.
 - **Team track:** your client's written confirmation that the model reflects reality, or their corrections and your revisions.
 
@@ -129,7 +129,7 @@ One to two pages:
 - **Team track:** client review notes on the to-be model.
 
 ### P2 Workflow shell (Week 10) — 70 pts
-A Make scenario whose structure mirrors your to-be model: trigger, routers/filters for gateways, placeholder modules for each task, error handlers. Include a one-page **mapping table** (BPMN element → Make module) and the exported scenario blueprint.
+Your to-be model made executable in Studio. Every task has its type set (human / agent / system), the start event and gateway conditions are wired, placeholder configuration is in place, the exception path exists, and the model passes the Studio linter. Submit it with Studio's **Submit** button and add a one-page **design note**: what each task will do and why it is human, agent, or system.
 
 ### P3 Configured build (Week 11) — 100 pts
 The shell made functional:
@@ -138,13 +138,13 @@ The shell made functional:
 - human checkpoints working (e.g., approval by email, form, or chat);
 - runs end-to-end on **sample data**.
 
-Submit the blueprint, screenshots of a successful run, and a short change log.
+Submit your Studio version with the **Submit** button, link one successful run trace, and add a short change log.
 
 ### P4 Test & evaluation log (Week 12) — 60 pts
 - At least **8 test cases** (individual) or **12** (team): normal cases, edge cases, and cases where the agent should escalate to a human.
 - For each case: input, expected result, actual result, pass/fail, and any fix you made.
 - An analysis of agent errors and how the human checkpoints caught them.
-- Operations/credits used per run, and what that would cost at the real process volume.
+- AI cost per run (from Studio's cost view), and what that would cost at the real process volume.
 
 ### P5 Demo video (Week 14) — 70 pts
 Maximum 10 minutes, captioned. Cover:
@@ -157,7 +157,7 @@ Maximum 10 minutes, captioned. Cover:
 **Team track:** every member speaks. Show nothing your client considers confidential (see Client rules).
 
 ### Final product (Week 14) — 110 pts
-- **Working workflow (90 pts):** shared with the instructor (per instructions in Canvas), plus documentation (setup, how to run, how to maintain, known limitations) and final BPMN files.
+- **Working workflow (90 pts):** submitted from Workflow Studio with the **Submit** button (the instructor already sees your personal or team workspace), plus documentation (setup, how to run, how to maintain, known limitations) and your saved test cases.
 - **Individual reflection (20 pts, everyone):** 1–2 pages on what you learned, what you would do differently, and (team track) your own contribution.
 
 ## Team track: working with a real client
@@ -180,17 +180,20 @@ At the end, the client completes a short feedback form. The instructor uses it a
 ### Client rules (non-negotiable)
 1. **No real personal or confidential data in your workflow or in any AI tool.** Use synthetic or redacted sample data that the client provides or approves.
 2. **No client production systems or credentials.** Use test/sandbox accounts, copies, or mock data sources.
-3. **The workflow lives in your course Make account.** The client receives the exported blueprint, BPMN files, and documentation. Whether they deploy it later, on their own account, is entirely their decision. Student work is provided as-is, with no warranty.
+3. **The workflow lives in your team's Workflow Studio workspace.** The client receives the exported BPMN files, documentation, and run evidence. Whether they deploy it later, on their own account, is entirely their decision. Student work is provided as-is, with no warranty.
 4. **Confidentiality:** your demo video and documents are shared only in Canvas unless the client agrees otherwise. If the client asks for an NDA, bring it to the instructor before signing anything.
 5. **Professional conduct:** respond to the client within 2 business days, and always copy your team on client email.
 
 ### If a client drops out
 If your client is unresponsive for two weeks, or withdraws, tell the instructor immediately. Your team switches to the closest case-bank case and keeps the work done so far where it still fits. There is no penalty if you report the problem promptly.
 
+### Working together in Workflow Studio
+Each team gets a shared **team workspace** in Workflow Studio. Everyone on the team can open, edit, run and version the team's workflows; the instructor can see them too. Only the latest saved version is "current", and every save keeps a version you can go back to. Tell your teammates before you start editing a workflow.
+
 ### Team roles (combine as needed in teams of 3)
 - **Client lead / project manager:** schedule, client communication, deadlines.
 - **Process analyst:** discovery, BPMN models, PIA.
-- **Workflow engineer:** Make scenario build and testing.
+- **Workflow engineer:** Studio build and testing.
 - **Agent & integration lead:** agent instructions, tools, data sources, evaluation.
 
 Everyone contributes to the models, the build, and the video. Roles define who leads, not who does all the work.
