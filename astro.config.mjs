@@ -34,7 +34,7 @@ export default defineConfig({
 				},
 				{ label: 'Labs', items: [
 						{ label: 'Week 3: BPMN drills', link: '/labs/bpmn-drills/' },
-						{ label: 'Week 4: Routers and filters', link: '/labs/lab-2-routers/' },
+						{ label: 'Week 4: First executable workflow', link: '/labs/lab-2-first-workflow/' },
 					],
 				},
 				{ label: 'Accessibility', link: '/accessibility/' },

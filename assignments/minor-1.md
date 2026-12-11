@@ -47,12 +47,15 @@ The university's IT Help Desk lends laptops to students for up to two weeks. *(T
 
 ## What to submit
 
-Upload to the Minor 1 assignment in Canvas:
+{/* VERIFY-STUDIO: P1 (Submit button and assignment list) */}
 
-1. your model file: `.bpmn` from Camunda Modeler, or `.vsdx` from Visio;
-2. a PNG of the model (**File → Export As Image** in Camunda Modeler);
-3. your assumptions note: one or two sentences for each place where the rules were silent or unclear, in a text file or a PDF.
+1. **Your model, in Workflow Studio.** Build it in your personal workspace, run **Check**, then press **Submit** and choose **Minor 1**. Submitting saves a frozen copy for grading; you can keep editing afterwards, and you can submit again before the deadline (the last submission counts).
+2. **Your assumptions note, in Canvas.** Upload it to the Minor 1 assignment: one or two sentences for each place where the rules were silent or unclear, in a text file or a PDF.
+
+**If you build in Visio instead,** upload your `.vsdx` file and a PNG of the model to the Minor 1 assignment in Canvas, together with your assumptions note.
+
+**If Workflow Studio is down at the deadline,** export your model (**Export** → `.bpmn` and PNG) and upload both files to the Minor 1 assignment in Canvas. If you can't export either, email Stephan before the deadline. You won't be penalized for an outage.
 
 ## Before you submit
 
-Run the "Check your model" list from the [Week 3 lab](../../labs/bpmn-drills/#check-your-model). Then walk a token through every path, including the waitlist loop and the ineligible case.
+Run **Check** in Workflow Studio and fix what it reports. Then go through the "Check your model" list from the [Week 3 lab](../../labs/bpmn-drills/#check-your-model), which covers things the checker can't judge. Finally, walk a token through every path, including the waitlist loop and the ineligible case.

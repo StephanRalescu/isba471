@@ -1,0 +1,61 @@
+---
+title: 'Lab 2: Your first executable workflow'
+description: Turn the Week 3 purchase-request model into a workflow that runs in Workflow Studio, with FEEL conditions on its gateways, and read the run trace.
+---
+
+import Callout from '../../../components/Callout.astro';
+
+**Week 4.** Practice, not submitted. Plan on about an hour. You need your **Week 3 drills** workflow from the [Week 3 lab](../bpmn-drills/).
+
+{/* VERIFY-STUDIO: P2 (every step that names a button, panel, task type or setting) */}
+
+So far your BPMN models have been pictures. In Workflow Studio, a model can also **run**: the engine puts a token on the start event and moves it through your diagram, exactly as you've been doing by hand. In this lab you'll make three small models executable and watch them run.
+
+## How a model runs
+
+- Each task needs a **task type**, so Studio knows who or what does the work. This week you'll use **Transform** tasks, which just set a value. AI agent tasks come next week, and human tasks in Week 8.
+- Every flow leaving an exclusive or inclusive gateway needs a **condition** written in **FEEL**, the expression language used by BPMN tools. For example, `amount > 1000`. One flow can be the **default flow**, taken when no condition is true.
+- The **start event** can show a short form, so you can type the test data each time you run the workflow.
+- After every run, the **run trace** shows the path the token took on the diagram, plus a table of every step with its inputs and outputs.
+
+<Callout type="note" title="The model is the workflow">
+Nothing gets translated into another tool. The diagram you drew is the program that runs, which is how many large organizations run their BPMN.
+</Callout>
+
+## Part 1: Exclusive gateway
+
+The rule from Week 3: purchases over $1,000 need a manager's approval.
+
+1. Open **Week 3 drills** and save a copy named **Lab 2 purchase request**.
+2. Select the start event. Add a start form with one number field, `amount`.
+3. Set every task to the **Transform** type. On "Get manager approval", set the variable `path` to `"manager approval"`. On "Review request", set `path` to `"no approval"`.
+4. Select the flow labelled "Yes" and give it the condition `amount > 1000`. Make the "No" flow the **default flow**.
+5. Run **Check**. Fix anything it reports.
+6. **Run** the workflow with `amount` = `1500`. Open the run trace: the token went through "Get manager approval", and `path` is `"manager approval"`.
+7. Run it again with `500`. Now the token skips the approval.
+
+Ask yourself: what would happen if the "No" flow weren't the default and you typed exactly `1000`? Try it, then read the error in the run trace.
+
+## Part 2: Parallel gateway
+
+1. Make a copy of your onboarding model from the drills, named **Lab 2 onboarding**.
+2. Set the four tasks to **Transform**, each setting a variable to `true` (for example `laptop_ready`).
+3. Run it. In the run trace, check that all three tasks after the split ran, and that "Send welcome email" ran **once**, after all three.
+
+Then break it the way you did in Week 3: swap the parallel join for an exclusive merge, save and run again. How many times does "Send welcome email" run now? Undo the change by restoring the previous version from the version history.
+
+## Part 3: Inclusive gateway
+
+The rule from Week 3: notify customers by email, by text, or both; send a letter if they chose neither.
+
+1. Create a new workflow, **Lab 2 notifications**: a start event with a form (two yes/no fields, `email_opt_in` and `text_opt_in`), an inclusive split, three Transform tasks ("Send email", "Send text message", "Mail a letter"), an inclusive join and an end event.
+2. Conditions: `email_opt_in = true` on the email flow, `text_opt_in = true` on the text flow. Make the letter flow the default.
+3. Run all four combinations of the two answers. Check that each run matches the inclusive gateway simulator on the Week 3 page.
+
+## Check your understanding
+
+- In Part 1, what does the default flow protect you from? What does the engine do when no condition is true and there's no default?
+- In Part 2, why did the exclusive merge send more than one welcome email, when the parallel join sent exactly one?
+- Your Week 3 checklist says every split should be closed by a join of the same type. Which part of this lab showed you why?
+
+You'll use the same steps, at a larger scale, when you make your project's to-be model executable in Week 10.

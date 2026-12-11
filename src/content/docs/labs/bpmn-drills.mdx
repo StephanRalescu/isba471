@@ -1,36 +1,52 @@
 ---
-title: 'Lab: BPMN drills in Camunda Modeler'
-description: Install Camunda Modeler, rebuild the Week 3 example diagrams, and model a short process on your own.
+title: 'Lab: BPMN drills in Workflow Studio'
+description: Rebuild the Week 3 example diagrams in Workflow Studio, on the canvas or in the Outline view, and model a short process on your own.
 ---
 
 import Callout from '../../../components/Callout.astro';
 
 **Week 3.** Practice, not submitted. Plan on about an hour.
 
-In this lab you'll install Camunda Modeler, a free tool for drawing BPMN diagrams, and practise the elements from Week 3: events, tasks, sequence flows and the three gateways. You'll use the same skills in Minor 1 next week.
+In this lab you'll use Workflow Studio, the course's workflow platform, to practise the elements from Week 3: events, tasks, sequence flows and the three gateways. You'll use the same skills in Minor 1 next week. Later in the course, the same diagrams will become workflows that actually run.
 
-<Callout type="note" title="Why Camunda Modeler?">
-It's free, runs on Windows, macOS and Linux, and saves standard BPMN 2.0 files that any BPMN tool can open. Visio is also allowed for course assignments, but these drills use Camunda Modeler.
+<Callout type="note" title="Two ways to build">
+You can draw on the **canvas** with a mouse or trackpad, or build the same model in the **Outline view**, which works entirely with a keyboard and a screen reader. Both edit the same diagram, and you can switch at any time.
 </Callout>
 
-<Callout type="tip" title="If drawing with a mouse is a barrier for you">
-Contact Stephan through Canvas Inbox. You can describe a model in text instead, using the structure of the Week 3 worksheet.
+<Callout type="tip" title="If neither way works for you">
+Contact Stephan through Canvas Inbox. We'll find another way for you to build and submit your models.
 </Callout>
 
-## Part 1: Install
+## Part 1: Create a practice workflow
 
-1. Go to the [Camunda Modeler download page](https://camunda.com/download/modeler/) and download the version for your computer.
-2. Unpack the download (Windows and Linux) or open the disk image (macOS), then start Camunda Modeler.
-3. Create a new diagram: **File → New File → BPMN diagram**. If you're offered a choice between Camunda 8 and Camunda 7, pick either one. Both draw standard BPMN.
+{/* VERIFY-STUDIO: P1 (menu names, button labels and locations) */}
+
+1. Sign in to Workflow Studio with your NKU email. You'll get a sign-in link by email; it works once and expires after 15 minutes.
+2. Open your **personal workspace**. Work you do here is visible only to you and the instructor.
+3. Create a new workflow and name it **Week 3 drills**.
 
 ## Part 2: A quick tour
+
+{/* VERIFY-STUDIO: P1 (tool names and shortcuts) */}
+
+On the canvas:
 
 - **Palette**, on the left: the elements you can draw. Click one, then click the canvas to place it.
 - **Context pad**: select an element and a small set of icons appears next to it. Use it to append the next element. The flow arrow is added for you.
 - **Change type**: select an element and click the wrench icon to turn it into another kind. For example, turn a gateway into a parallel gateway.
 - **Labels**: double-click an element or a flow to type its label.
-- **Save**: **File → Save File As…** saves a `.bpmn` file. Keep your drill files; you'll reuse them.
-- **Export a picture**: **File → Export As Image** saves a PNG or SVG of your diagram.
+
+In the Outline view:
+
+- The model is shown as a list of elements in flow order. Use the arrow keys to move through it.
+- **Add after** inserts the next element; **Connect** draws a flow between two elements you choose from lists.
+- Every element's name and type can be edited in a form.
+
+Everywhere:
+
+- **Save** creates a new version. Earlier versions stay in the version history, so you can always go back.
+- **Check** runs the model checker and lists problems, such as a gateway without labels or a path with no end event.
+- **Export** downloads your model as a standard `.bpmn` file, or as a picture (PNG or SVG).
 
 ## Part 3: Drills
 
@@ -48,11 +64,13 @@ Model the purchase request. After "Review request", an exclusive gateway asks "A
 
 Then extend it: the manager can also reject the request. Add a second exclusive gateway after the approval, with a path to a new end event, "Request rejected".
 
+Save this one. You'll turn it into a running workflow in Week 4's lab.
+
 ### Drill 3: parallel work
 
 Model the onboarding process: after "Offer accepted", three tasks run at the same time ("Set up laptop", "Create payroll record", "Book orientation session"), then "Send welcome email".
 
-Then break it on purpose: replace the parallel join with an exclusive merge. Walk a token through. How many welcome emails go out? Change it back.
+Then break it on purpose: replace the parallel join with an exclusive merge. Walk a token through. How many welcome emails go out? Run **Check** and see whether it notices. Change it back.
 
 ### Drill 4: model it yourself
 
@@ -60,7 +78,7 @@ Model the study room booking process from the [Week 3 worksheet](../../weeks/03/
 
 ## Check your model
 
-Before you call a model done, check that:
+The checker catches many problems, but not all of them. Before you call a model done, check that:
 
 - there is a start event, and every path reaches an end event;
 - every task is named with a verb and a noun, and every event as a state;

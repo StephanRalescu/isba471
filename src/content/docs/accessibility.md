@@ -17,8 +17,16 @@ This course site aims to meet the **Web Content Accessibility Guidelines (WCAG) 
 
 ## Known limitations
 
-- Screen readers treat each process diagram as a single image. The text description below the diagram gives the same content.
-- This statement covers this website only. Tools used in the course, such as Canvas, Make and Camunda Modeler, are run by other organizations.
+- Screen readers treat each process diagram on this site as a single image. The text description below the diagram gives the same content.
+- This statement covers this website and **Workflow Studio**, the course's workflow platform. Canvas and other outside tools are run by other organizations.
+
+## Workflow Studio
+
+Workflow Studio is built to the same standard, WCAG 2.1 Level AA, and is checked automatically on every change.
+
+- The diagram canvas needs a mouse or trackpad. Everything you can do on the canvas, you can also do in the **Outline view**, which works entirely with a keyboard and a screen reader: add, connect, configure and delete elements, run a workflow, and submit.
+- Run results are shown on the diagram and also as a table, and human tasks in your inbox are standard forms.
+- If any part of Workflow Studio doesn't work for you, report it the same way as a problem with this site (below).
 
 ## Report a barrier
 

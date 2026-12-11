@@ -125,7 +125,7 @@ weeks:
     start: 2027-03-15
     due: 2027-03-21
     module: M4 Human orchestration
-    topics: [Why human orchestration is needed, Governance and monitoring, Executable BPMN demo (Camunda), Agent-ify the Team 1 model]
+    topics: [Why human orchestration is needed, Governance and monitoring, "Executable BPMN at enterprise scale: what Studio simplifies (short Camunda walkthrough)", Agent-ify the Team 1 model]
     lab: null
     due_items:
       - id: major_part_b_pia_to_be
