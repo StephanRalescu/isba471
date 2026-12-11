@@ -10,6 +10,12 @@
  * alternative. The drawing is exposed as one image (role="img", named by the title,
  * described by the description). bpmn-js keeps it focusable: with focus, Ctrl/Cmd +
  * arrow keys move the view. Zoom, fit and move are also real <button>s.
+ *
+ * Optional `height` (px, default 360) for large diagrams.
+ * Optional `steps` turn it into a step-through (see BpmnStepper): Previous/Next buttons,
+ * "Step N of M" in text, each step's explanation in a polite live region, and the step's
+ * elements outlined in red and scrolled into view. The text carries the meaning; the
+ * outline is only a visual aid.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,12 +24,19 @@ interface Props {
 	src: string;
 	title: string;
 	description: string;
+	height?: number;
+	steps?: { elements: string[]; text: string }[];
+	stepsIntro?: string;
 }
 
-const { src, title, description } = Astro.props;
+const { src, title, description, height = 360, steps, stepsIntro = 'Select Next to start.' } = Astro.props;
 if (!description?.trim()) throw new Error(`BpmnViewer "${title}": a text description is required`);
 const xml = readFileSync(join(process.cwd(), 'src', 'diagrams', src), 'utf8');
 const descriptionId = `bpmn-desc-${src.replace(/\W+/g, '-')}`;
+const ids = new Set([...xml.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+for (const step of steps ?? []) {
+	for (const id of step.elements) if (!ids.has(id)) throw new Error(`BpmnViewer "${title}": step element "${id}" is not in ${src}`);
+}
 ---
 
 <figure class="bpmn not-content">
@@ -36,9 +49,27 @@ const descriptionId = `bpmn-desc-${src.replace(/\W+/g, '-')}`;
 		<button type="button" data-action="up" aria-label="Move up">↑</button>
 		<button type="button" data-action="down" aria-label="Move down">↓</button>
 	</div>
-	<div class="bpmn-canvas" data-title={title} data-description-id={descriptionId}></div>
+	<div class="bpmn-canvas" style={`block-size: ${height}px`} data-title={title} data-description-id={descriptionId}></div>
 	<script type="application/xml" class="bpmn-xml" set:html={xml} />
 	<p class="bpmn-status" role="status"></p>
+	{
+		steps && (
+			<div class="bpmn-steps" data-steps={JSON.stringify(steps)} data-intro={stepsIntro}>
+				<p class="bpmn-step-count">Not started: {steps.length} steps</p>
+				<p class="bpmn-step-text" aria-live="polite">
+					{stepsIntro}
+				</p>
+				<div class="bpmn-step-buttons">
+					<button type="button" data-step="prev" disabled>
+						Previous
+					</button>
+					<button type="button" data-step="next">
+						Next
+					</button>
+				</div>
+			</div>
+		)
+	}
 	<figcaption>
 		<strong>{title}</strong>
 		<span class="bpmn-description" id={descriptionId}>{description}</span>
@@ -85,6 +116,42 @@ const descriptionId = `bpmn-desc-${src.replace(/\W+/g, '-')}`;
 				else canvas.scroll({ dx: moves[action][0], dy: moves[action][1] });
 			}),
 		);
+
+		const stepper = figure.querySelector<HTMLElement>('.bpmn-steps');
+		if (!stepper) return;
+		const steps = JSON.parse(stepper.dataset.steps!) as { elements: string[]; text: string }[];
+		const count = stepper.querySelector<HTMLElement>('.bpmn-step-count')!;
+		const text = stepper.querySelector<HTMLElement>('.bpmn-step-text')!;
+		const prev = stepper.querySelector<HTMLButtonElement>('[data-step="prev"]')!;
+		const next = stepper.querySelector<HTMLButtonElement>('[data-step="next"]')!;
+		const registry = viewer.get('elementRegistry') as any;
+		let current = -1;
+
+		function show(index: number) {
+			if (current >= 0) steps[current].elements.forEach((id) => canvas.removeMarker(id, 'bpmn-highlight'));
+			current = index;
+			steps[current].elements.forEach((id) => canvas.addMarker(id, 'bpmn-highlight'));
+			// Frame all of the step's elements, at no more than 100% zoom.
+			const shapes = steps[current].elements.map((id) => registry.get(id));
+			const left = Math.min(...shapes.map((e) => e.x));
+			const top = Math.min(...shapes.map((e) => e.y));
+			const right = Math.max(...shapes.map((e) => e.x + e.width));
+			const bottom = Math.max(...shapes.map((e) => e.y + e.height));
+			const pad = 100;
+			canvas.viewbox({ x: left - pad, y: top - pad, width: right - left + 2 * pad, height: bottom - top + 2 * pad });
+			if (canvas.zoom() > 1) canvas.zoom(1);
+			const box = canvas.viewbox();
+			canvas.scroll({
+				dx: (box.x + box.width / 2 - (left + right) / 2) * box.scale,
+				dy: (box.y + box.height / 2 - (top + bottom) / 2) * box.scale,
+			});
+			count.textContent = `Step ${current + 1} of ${steps.length}`;
+			text.textContent = steps[current].text;
+			prev.disabled = current === 0;
+			next.disabled = current === steps.length - 1;
+		}
+		next.addEventListener('click', () => show(current + 1));
+		prev.addEventListener('click', () => show(current - 1));
 	});
 </script>
 
@@ -112,10 +179,45 @@ const descriptionId = `bpmn-desc-${src.replace(/\W+/g, '-')}`;
 	/* The diagram is drawn black-on-white by bpmn-js, in both themes. */
 	.bpmn-canvas {
 		position: relative;
-		block-size: 360px;
 		border: 1px solid var(--sl-color-gray-5);
 		background: #ffffff;
 		color: #111111;
+	}
+	/* Step-through highlight (bpmn-js draws these nodes, so the selector is global). */
+	.bpmn-canvas :global(.bpmn-highlight .djs-visual > :first-child) {
+		stroke: #b3261e !important;
+		stroke-width: 4px !important;
+	}
+	.bpmn-steps {
+		margin-top: 0.75rem;
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.25rem;
+	}
+	.bpmn-step-count {
+		margin: 0;
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+	.bpmn-step-text {
+		margin: 0.5rem 0;
+	}
+	.bpmn-step-buttons {
+		display: flex;
+		gap: 0.5rem;
+	}
+	.bpmn-step-buttons button {
+		font: inherit;
+		padding: 0.35rem 0.9rem;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 0.25rem;
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-white);
+		cursor: pointer;
+	}
+	.bpmn-step-buttons button:disabled {
+		cursor: not-allowed;
+		opacity: 0.6;
 	}
 	.bpmn-status:empty {
 		display: none;

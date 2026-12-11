@@ -116,3 +116,37 @@ test('GatewaySim (Week 3): exclusive, parallel and inclusive rules', async ({ pa
 
 	await expect(page.locator('figure.bpmn .bjs-powered-by')).toHaveCount(4);
 });
+
+test('BpmnStepper (Week 4 defect hunt): steps by keyboard, outlines elements, explains in text', async ({ page }) => {
+	await page.goto('weeks/04/');
+	const stepper = page.locator('figure.bpmn').filter({ has: page.locator('.bpmn-steps') });
+	await expect(stepper.locator('.bjs-powered-by')).toBeVisible();
+	const count = stepper.locator('.bpmn-step-count');
+	const text = stepper.locator('.bpmn-step-text');
+	const prev = stepper.getByRole('button', { name: 'Previous' });
+	const next = stepper.getByRole('button', { name: 'Next' });
+
+	await expect(prev).toBeDisabled();
+	await next.focus();
+	await page.keyboard.press('Enter');
+	await expect(count).toHaveText('Step 1 of 6');
+	await expect(text).toContainText('Defect 1');
+	const outlined = (id: string) => stepper.locator(`[data-element-id="${id}"].bpmn-highlight`);
+	await expect(outlined('Sheet').first()).toBeAttached();
+
+	await page.keyboard.press('Enter');
+	await expect(count).toHaveText('Step 2 of 6');
+	await expect(outlined('NoticeC').first()).toBeAttached();
+	await expect(outlined('Sheet')).toHaveCount(0); // previous outline removed
+	await prev.click();
+	await expect(text).toContainText('Defect 1');
+});
+
+test('Assignment page (Minor 1): due date, points and rubric come from schedule.yaml', async ({ page }) => {
+	await page.goto('assignments/minor-1/');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Minor 1: BPMN model from business rules');
+	await expect(page.locator('main')).toContainText('Sunday, February 7 at 11:59 PM ET');
+	await expect(page.locator('main')).toContainText('Points: 100');
+	const points = await page.locator('table tbody tr td:nth-child(2)').allTextContents();
+	expect(points.map(Number).reduce((a, b) => a + b, 0)).toBe(100);
+});

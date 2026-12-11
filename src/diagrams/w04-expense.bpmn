@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ISBA 471 Week 4: pools, lanes, message flows, data objects and stores, message event. -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_w04_expense" targetNamespace="https://stephanralescu.github.io/isba471/">
+  <bpmn:collaboration id="Collaboration_w04_expense">
+    <bpmn:participant id="Pool_main" name="Company" processRef="Process_w04_expense" />
+    <bpmn:participant id="Bank" name="Bank" />
+    <bpmn:messageFlow id="Message_1" name="Payment instruction" sourceRef="Pay" targetRef="Bank" />
+    <bpmn:messageFlow id="Message_2" name="Payment confirmation" sourceRef="Bank" targetRef="Confirmed" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_w04_expense" name="Expense reimbursement" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_1" name="Employee">
+        <bpmn:flowNodeRef>Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Submit</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_2" name="Manager">
+        <bpmn:flowNodeRef>Review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Approved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Rejected</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_3" name="Finance">
+        <bpmn:flowNodeRef>Pay</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Confirmed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Record</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Paid</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start" name="Expense incurred">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Submit" name="Submit expense claim">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Data_1"><bpmn:targetRef>Claim</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:dataObjectReference id="Claim" name="Expense claim" dataObjectRef="Claim_obj" />
+    <bpmn:dataObject id="Claim_obj" />
+    <bpmn:task id="Review" name="Review claim">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:property id="Review_input" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="Data_2"><bpmn:sourceRef>Claim</bpmn:sourceRef><bpmn:targetRef>Review_input</bpmn:targetRef></bpmn:dataInputAssociation>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Approved" name="Claim approved?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Rejected" name="Claim rejected">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Pay" name="Send payment instruction">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Confirmed" name="Payment confirmed">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Confirmed_def" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Record" name="Record payment">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Data_3"><bpmn:targetRef>Ledger</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:dataStoreReference id="Ledger" name="Accounting system" />
+    <bpmn:endEvent id="Paid" name="Claim paid">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start" targetRef="Submit" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Submit" targetRef="Review" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Review" targetRef="Approved" />
+    <bpmn:sequenceFlow id="Flow_4" name="No" sourceRef="Approved" targetRef="Rejected" />
+    <bpmn:sequenceFlow id="Flow_5" name="Yes" sourceRef="Approved" targetRef="Pay" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Pay" targetRef="Confirmed" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Confirmed" targetRef="Record" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Record" targetRef="Paid" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_w04_expense">
+    <bpmndi:BPMNPlane id="Plane_w04_expense" bpmnElement="Collaboration_w04_expense">
+      <bpmndi:BPMNShape id="Pool_main_di" bpmnElement="Pool_main" isHorizontal="true"><dc:Bounds x="10" y="140" width="1378" height="480" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1_di" bpmnElement="Lane_1" isHorizontal="true"><dc:Bounds x="40" y="140" width="1348" height="120" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_2_di" bpmnElement="Lane_2" isHorizontal="true"><dc:Bounds x="40" y="260" width="1348" height="120" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_3_di" bpmnElement="Lane_3" isHorizontal="true"><dc:Bounds x="40" y="380" width="1348" height="240" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bank_di" bpmnElement="Bank" isHorizontal="true"><dc:Bounds x="10" y="722" width="1378" height="60" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="122" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Submit_di" bpmnElement="Submit"><dc:Bounds x="255" y="160" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Claim_di" bpmnElement="Claim"><dc:Bounds x="462" y="175" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Review_di" bpmnElement="Review"><dc:Bounds x="425" y="280" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approved_di" bpmnElement="Approved" isMarkerVisible="true"><dc:Bounds x="625" y="295" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rejected_di" bpmnElement="Rejected"><dc:Bounds x="802" y="302" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pay_di" bpmnElement="Pay"><dc:Bounds x="765" y="400" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Confirmed_di" bpmnElement="Confirmed"><dc:Bounds x="972" y="422" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Record_di" bpmnElement="Record"><dc:Bounds x="1105" y="400" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ledger_di" bpmnElement="Ledger"><dc:Bounds x="1135" y="535" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Paid_di" bpmnElement="Paid"><dc:Bounds x="1312" y="422" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="158" y="200" /><di:waypoint x="255" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="365" y="200" /><di:waypoint x="480" y="200" /><di:waypoint x="480" y="280" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="535" y="320" /><di:waypoint x="625" y="320" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="675" y="320" /><di:waypoint x="802" y="320" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="650" y="345" /><di:waypoint x="650" y="440" /><di:waypoint x="765" y="440" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="875" y="440" /><di:waypoint x="972" y="440" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="1008" y="440" /><di:waypoint x="1105" y="440" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="1215" y="440" /><di:waypoint x="1312" y="440" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Data_1_di" bpmnElement="Data_1"><di:waypoint x="365" y="200" /><di:waypoint x="462" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Data_2_di" bpmnElement="Data_2"><di:waypoint x="480" y="225" /><di:waypoint x="480" y="280" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Data_3_di" bpmnElement="Data_3"><di:waypoint x="1160" y="480" /><di:waypoint x="1160" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_1_di" bpmnElement="Message_1"><di:waypoint x="835" y="480" /><di:waypoint x="835" y="722" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_2_di" bpmnElement="Message_2"><di:waypoint x="975" y="722" /><di:waypoint x="975" y="458" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

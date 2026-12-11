@@ -25,9 +25,14 @@ export const collections = {
 		loader: glob({ pattern: '*.{md,mdx}', base: './assignments' }),
 		schema: z.object({
 			title: z.string(),
-			points: z.number().int().optional(),
-			due_week: z.number().int().optional(),
+			// Due item id in schedule.yaml: due date and points come from there (never hard-coded).
+			due: z.string().optional(),
 			track: z.enum(['both', 'individual', 'team']).optional(),
+			// Rubric: weights are percentages of the assignment's points and must add up to 100.
+			rubric: z
+				.array(z.strictObject({ criterion: z.string(), weight: z.number().positive(), full_credit: z.string() }))
+				.optional()
+				.refine((r) => !r || r.reduce((a, c) => a + c.weight, 0) === 100, 'rubric weights must add up to 100'),
 			visibility: z.literal('public').optional(),
 			// Project milestones table: week, date and points come from schedule.yaml by `due` id.
 			milestones: z

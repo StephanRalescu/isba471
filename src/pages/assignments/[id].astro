@@ -1,0 +1,75 @@
+---
+/**
+ * /assignments/<id>/: one page per assignment spec in assignments/*.md(x)
+ * (the project spec has its own page at /project/). The due date and points come from
+ * schedule.yaml through the spec's `due` id; the rubric's percentage weights become points.
+ *
+ * Accessibility: one h1 (title); the rubric is a captioned table with row headers,
+ * in a keyboard-focusable scroll region.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Deadline from '../../components/Deadline.astro';
+import { dueItem, schedule } from '../../lib/schedule';
+
+export async function getStaticPaths() {
+	const specs = await getCollection('assignments', (a) => a.id !== 'project-spec');
+	return specs.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props as { entry: CollectionEntry<'assignments'> };
+const { Content, headings } = await render(entry);
+const { title, due, track, rubric } = entry.data;
+const points = due ? (schedule.points as Record<string, number>)[due] : undefined;
+if (due) dueItem(due); // fails the build if the id is unknown
+const trackLabel = { both: 'Both tracks', individual: 'Individual track', team: 'Team track' };
+
+const rows = (rubric ?? []).map((r) => ({ ...r, points: points ? Math.round((r.weight / 100) * points) : undefined }));
+const allHeadings = [...headings, ...(rubric ? [{ depth: 2, slug: 'rubric', text: 'Rubric' }] : [])];
+---
+
+<StarlightPage frontmatter={{ title }} headings={allHeadings}>
+	<p>
+		{due && (<><strong>Due:</strong> <Deadline id={due} /><br /></>)}
+		{points !== undefined && (<><strong>Points:</strong> {points}<br /></>)}
+		{track && (<><strong>Who:</strong> {trackLabel[track]}</>)}
+	</p>
+
+	<Content />
+
+	{
+		rubric && (
+			<>
+				<h2 id="rubric">Rubric</h2>
+				<div class="table-scroll" role="region" aria-labelledby="rubric-caption" tabindex="0">
+					<table>
+						<caption id="rubric-caption">How {title} is graded{points !== undefined && ` (${points} points)`}.</caption>
+						<thead>
+							<tr>
+								<th scope="col">Criterion</th>
+								<th scope="col">Points</th>
+								<th scope="col">Full credit</th>
+							</tr>
+						</thead>
+						<tbody>
+							{rows.map((r) => (
+								<tr>
+									<th scope="row">{r.criterion}</th>
+									<td>{r.points ?? `${r.weight}%`}</td>
+									<td>{r.full_credit}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			</>
+		)
+	}
+</StarlightPage>
+
+<style>
+	caption {
+		text-align: start;
+		padding-block-end: 0.5rem;
+	}
+</style>

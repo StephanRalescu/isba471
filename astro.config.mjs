@@ -27,11 +27,16 @@ export default defineConfig({
 				{ label: 'Schedule', link: '/schedule/' },
 				{ label: 'Syllabus', link: '/syllabus/' },
 				{ label: 'Course project', link: '/project/' },
+				{ label: 'Assignments', items: [{ label: 'Minor 1', link: '/assignments/minor-1/' }] },
 				{
 					label: 'Weeks',
 					items: weeks.map((w) => ({ label: weekTitle(w), link: `/weeks/${weekId(w.week)}/` })),
 				},
-				{ label: 'Labs', items: [{ label: 'Week 3: BPMN drills', link: '/labs/bpmn-drills/' }] },
+				{ label: 'Labs', items: [
+						{ label: 'Week 3: BPMN drills', link: '/labs/bpmn-drills/' },
+						{ label: 'Week 4: Routers and filters', link: '/labs/lab-2-routers/' },
+					],
+				},
 				{ label: 'Accessibility', link: '/accessibility/' },
 			],
 		}),

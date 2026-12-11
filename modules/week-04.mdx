@@ -1,0 +1,197 @@
+---
+week: 4
+objectives:
+  - Model who does what with pools and lanes, and communication between organisations with message flows.
+  - Show the information a process uses and produces with data objects and data stores.
+  - Use intermediate message and timer events for waiting inside a process.
+  - Model rework and repetition with loops, and simplify large models with sub-processes.
+  - Find and fix defects in an existing process model.
+readings:
+  - title: Dumas, La Rosa, Mendling & Reijers, Fundamentals of Business Process Management, 2nd ed. (Springer, 2018), Chapter 4, Advanced Process Modeling
+    url: https://link.springer.com/book/10.1007/978-3-662-56509-4
+    detail: Also review the parts of Chapter 3 on data and on resources (pools and lanes)
+---
+
+import BpmnStepper from '../src/components/BpmnStepper.astro';
+import BpmnViewer from '../src/components/BpmnViewer.astro';
+import Callout from '../src/components/Callout.astro';
+import Deadline from '../src/components/Deadline.astro';
+import SelfCheck from '../src/components/SelfCheck.astro';
+import Worksheet from '../src/components/Worksheet.astro';
+
+{/*
+  Each "## Lesson N: ..." section is also the narration script for that lesson's video
+  (3 to 6 minutes read aloud). Components inside a lesson are shown on screen, not read.
+*/}
+
+## Lesson 1: Pools, lanes and message flows
+
+Last week every model showed the work, but not who does it. Real processes involve several people, departments and often other organisations. BPMN shows them with pools and lanes.
+
+A **pool** is a participant in the process, usually an organisation: your company, a customer, a bank. It's drawn as a large rectangle with the participant's name down its left side. A **lane** divides a pool into the roles or departments inside it: Employee, Manager, Finance. Each task sits in the lane of whoever performs it, so you can see at a glance who does what, and where work is handed from one person to the next.
+
+Here's an expense reimbursement process.
+
+<BpmnViewer
+	src="w04-expense.bpmn"
+	title="Expense reimbursement: pools, lanes, messages and data"
+	height={460}
+	description="Pool “Company” with three lanes. Employee lane: start event “Expense incurred”, task “Submit expense claim”, which produces data object “Expense claim”. Manager lane: task “Review claim” reads the expense claim, then exclusive gateway “Claim approved?”: “No” leads to end event “Claim rejected”; “Yes” leads to the Finance lane. Finance lane: task “Send payment instruction”, which sends message “Payment instruction” to the separate pool “Bank”. The intermediate message event “Payment confirmed” waits for message “Payment confirmation” from the Bank. Then task “Record payment”, which writes to data store “Accounting system” in the Finance lane, and end event “Claim paid”. The Bank pool is collapsed: its internal process isn't shown."
+/>
+
+The employee submits a claim, the manager reviews it, and Finance pays it. Each hand-off between lanes is a solid sequence flow, because it's all one process inside one company.
+
+The bank is different. It's a separate organisation, so it gets its own pool. Here the bank's pool is **collapsed**, a black box: we don't know or care how the bank works inside, only what we send it and what comes back.
+
+What passes between pools is a **message flow**: a dashed arrow with a small circle at its start. Finance sends a payment instruction to the bank; the bank sends back a payment confirmation. Messages can be emails, letters, phone calls or system calls.
+
+One rule to remember: **sequence flows never cross a pool boundary.** Each organisation controls its own process. Between organisations, you can only send messages.
+
+Lanes matter for agentic design. When you later mark tasks as human, agent or system, the lanes show you every hand-off, and hand-offs are where information gets lost, delayed or misread.
+
+## Lesson 2: Data objects and data stores
+
+A process doesn't just move work around; it moves information. BPMN shows that information with two symbols. Look at the expense process again.
+
+A **data object** looks like a sheet of paper with a folded corner. It's information that a task produces or uses during one run of the process: here, the expense claim. A dotted arrow, called a **data association**, connects it to tasks. An arrow from a task to the data object means the task produces it; from the data object to a task means the task reads it. "Submit expense claim" produces the claim; "Review claim" reads it.
+
+A **data store** looks like a cylinder. It's a system or database that keeps information after the process ends: here, the accounting system. "Record payment" writes to it.
+
+The difference is lifetime. A data object lives inside one case; once the claim is paid, that claim is finished. A data store outlives every case, and many processes may read from and write to it.
+
+You don't have to draw every piece of data. Draw the data that matters for understanding the process: documents passed between people, records that decisions depend on, and systems the process updates.
+
+For agentic design, data is half the story. An agent can only act on information it can reach. When you look at a model, ask of each task: what does this task need to read, where does that live, and could an agent get to it?
+
+## Lesson 3: Events along the way
+
+Last week you met start and end events. Things also happen in the middle of a process, and BPMN shows them with **intermediate events**, circles with a double border. Two are especially common.
+
+A **message event**, with an envelope inside, means the process waits for a message to arrive, or sends one. In the expense process, "Payment confirmed" waits for the bank's confirmation. The case pauses there until the message comes in. A filled envelope means sending; an outlined envelope means receiving.
+
+A **timer event**, with a clock inside, means the process waits for a time or a date. Many companies pay claims in a weekly payment run. Instead of paying immediately, the process waits until Friday.
+
+<BpmnViewer
+	src="w04-rework.bpmn"
+	title="Claim review: rework loop, timer event and sub-process"
+	description="Start event “Claim submitted”, then an exclusive merge gateway, then task “Review claim” and exclusive gateway “Claim complete?”. “Yes” leads to timer event “Friday payment run”, then collapsed sub-process “Pay claim”, then end event “Claim paid”. “No” leads to task “Ask for missing details”, then intermediate message event “Details received”, which loops back to the merge gateway before “Review claim”."
+/>
+
+Events also start processes in specific ways. A start event with an envelope is triggered by a message, like a customer's request. A start event with a clock runs on a schedule, like a monthly report.
+
+Waiting is important to model honestly. Much of the time a case spends in a process is waiting, not working. You'll measure that in your analysis later, and agents are often proposed exactly where cases wait the longest.
+
+## Lesson 4: Rework, repetition and sub-processes
+
+Look again at the claim review. Sometimes a claim arrives with details missing. Someone asks for them, waits, and reviews the claim again. That's **rework**: doing work over until it's right.
+
+BPMN models rework with a loop built from two exclusive gateways. An exclusive **merge** goes before the work that may repeat. An exclusive **split** goes after it, asking whether the result is good enough. "No" leads back to the merge, and the work happens again. "Yes" leaves the loop. In the claim review, the merge sits before "Review claim", and "Claim complete?" decides whether to leave.
+
+Why the merge? Without it, "Review claim" would have two incoming flows, and the model would be unclear about whether it should wait for both. The merge says plainly: whichever way the token arrives, continue.
+
+For a single task that repeats, BPMN has a shortcut: a small circular arrow at the bottom of the task, called a loop marker. And for a task done several times for different items, like checking each line of an invoice, three small bars mark a multi-instance task. Use these when the repetition is simple. Use an explicit loop when the decision to repeat matters to the reader.
+
+Last week I said large models need breaking up. That's what a **sub-process** does. "Pay claim" in this model is a sub-process: a rounded rectangle with a small plus sign. The plus means it's collapsed, and its inside is modelled separately. The main model stays readable, and anyone who needs the detail can open it. Name a sub-process the way you name a task, with a verb and a noun, because it's still a piece of work.
+
+## Check your understanding
+
+These questions aren't graded.
+
+<SelfCheck
+	question="1. What do the lanes inside a pool usually represent?"
+	options={[
+		{ text: 'Roles or departments in one organisation', correct: true, feedback: 'Lanes show who does each task inside one participant.' },
+		{ text: 'Separate organisations', feedback: 'Separate organisations get separate pools.' },
+		{ text: 'The phases of the process', feedback: 'Lanes are about who, not when.' },
+	]}
+/>
+
+<SelfCheck
+	question="2. Your company sends a payment instruction to its bank. How do you model that?"
+	options={[
+		{ text: 'A message flow from your task to the bank’s pool', correct: true, feedback: 'Communication between participants is always a message flow.' },
+		{ text: 'A sequence flow into the bank’s pool', feedback: 'Sequence flows never cross a pool boundary.' },
+		{ text: 'A data association to a data store called “Bank”', feedback: 'The bank is a participant, not a database.' },
+	]}
+/>
+
+<SelfCheck
+	question="3. Which is a data store rather than a data object?"
+	options={[
+		{ text: 'The accounting system that keeps every payment', correct: true, feedback: 'A data store keeps information after the case ends.' },
+		{ text: 'The expense claim for this trip', feedback: 'That belongs to one case: a data object.' },
+		{ text: 'The approval email for this claim', feedback: 'Also one case’s information: a data object.' },
+	]}
+/>
+
+<SelfCheck
+	question="4. A clock inside an intermediate event means:"
+	options={[
+		{ text: 'The process waits until a time or date', correct: true, feedback: 'That’s a timer event, like waiting for Friday’s payment run.' },
+		{ text: 'The task must be done quickly', feedback: 'Events don’t set deadlines on tasks; they mark something that happens.' },
+		{ text: 'The process is started by a schedule', feedback: 'That would be a timer start event, with a single thin border.' },
+	]}
+/>
+
+<SelfCheck
+	question="5. “Review claim” must repeat until the claim is complete. Which structure models that?"
+	options={[
+		{ text: 'An exclusive merge before the review and an exclusive split after it, looping back', correct: true, feedback: 'The split decides whether to leave the loop; the merge lets the token re-enter.' },
+		{ text: 'A parallel split that runs the review several times', feedback: 'That would run the review a fixed number of times at once, not until it’s right.' },
+		{ text: 'A second “Review claim” task after the first', feedback: 'That repeats it exactly once, and only if you remembered to add it.' },
+	]}
+/>
+
+<SelfCheck
+	question="6. A rounded rectangle with a small plus sign at the bottom is:"
+	options={[
+		{ text: 'A collapsed sub-process, whose detail is modelled separately', correct: true, feedback: 'It keeps the main model readable.' },
+		{ text: 'A parallel gateway', feedback: 'A parallel gateway is a diamond with a plus inside.' },
+		{ text: 'A task that runs in parallel', feedback: 'The plus marks a collapsed sub-process.' },
+	]}
+/>
+
+## Defect hunt: a premium refund process
+
+Granite Ridge Insurance is a fictional insurer. A project team modelled how it refunds premiums to policyholders, and the model has several defects. Some break the rules of BPMN; some just make the model hard to read or easy to misread. Find as many as you can before you look at the walkthrough.
+
+<BpmnStepper
+	src="w04-refund.bpmn"
+	title="Granite Ridge Insurance (fictional): premium refund, as drawn"
+	height={480}
+	intro="Find the defects yourself first, using the worksheet below. When you're ready, select Next to step through them."
+	description="Pool “Granite Ridge Insurance (fictional)” with four lanes; a collapsed pool “Policyholder” sends message “Refund request” to the message start event “Refund request received”. Customer Service lane: task “Determine refund method”, then exclusive gateway “Refund method?”. Flow “Bank transfer” leads to collapsed sub-process “Spreadsheet template”; flow “Check” leads to task “Complete check request form”. Refund bot lane, transfer path: task “Store transfer record” (writes to data store “Refund database”), timer event “5:00 PM”, task “Post transfer batch to ledger” (writes to data store “Ledger”), then intermediate message event “Transfer records ready notice sent”. Refund bot lane, check path: task “Store check record”, then a parallel split. One branch: timer event “5:00 PM”, task “Post check batch to ledger”, intermediate message event “Transfer records ready notice sent”. Other branch, in the Treasury lane: tasks “Print refund check” and “Mail refund check”. Both branches meet at an exclusive merge gateway. Accounting lane: the transfer path and the check path meet at an exclusive merge, then task “Review ledger entries” and exclusive gateway “Errors found?”. “No” leads to task “Approve entries”; “Yes” leads to task “Correct errors”, then a second task “Approve entries”. A text annotation on “Correct errors” says “Until all errors are corrected”. Both “Approve entries” tasks lead to an exclusive merge and end event “Entries approved”."
+	steps={[
+		{ elements: ['Sheet'], text: 'Defect 1, a misleading name. The bank transfer path goes to a sub-process called “Spreadsheet template”. That names a tool, not the work. A sub-process is a piece of work, so name it like a task: “Complete bank transfer form”.' },
+		{ elements: ['NoticeC'], text: 'Defect 2, a copy-and-paste label. On the check path, the notice says “Transfer records ready notice sent”. It was copied from the transfer path and never changed. It should say “Check records ready notice sent”. Wrong labels mislead readers, and anyone who automates the process from this model.' },
+		{ elements: ['SplitC', 'MergeC'], text: 'Defect 3, mismatched gateways. The parallel split after “Store check record” sends two tokens, but an exclusive merge closes it. The merge passes both tokens on, so for every check refund, everything after it, including the review, runs twice. Close a parallel split with a parallel join.' },
+		{ elements: ['Approve1', 'Approve2'], text: 'Defect 4, a duplicated task. “Approve entries” appears on both paths after the review. It’s the same work, so model it once: merge the two paths first, then approve.' },
+		{ elements: ['Correct', 'Note'], text: 'Defect 5, a missing rework loop. The note says errors are corrected “until all errors are corrected”, but the model goes straight from “Correct errors” to approval, with no second check. Add a loop: from “Correct errors” back to an exclusive merge before “Review ledger entries”, so the review repeats until “Errors found?” is No. With the loop, the duplicate “Approve entries” disappears too.' },
+		{ elements: ['TimerT', 'TimerC'], text: 'Not a defect, but a question for later. Both paths wait for a 5:00 PM batch, so a refund requested in the morning waits most of a day before anyone can review it. Is that wait necessary? In Week 9 you’ll redesign this process with agents, and this is one place to look.' },
+	]}
+/>
+
+<Worksheet
+	id="w04-defect-hunt"
+	title="Week 4 worksheet: defect hunt"
+	questions={[
+		{ id: 'defects', prompt: 'List each defect you found. For each one, say where it is, why it is a problem, and how you would fix it.' },
+		{ id: 'worst', prompt: 'Which defect would cause the most harm if a team automated this process exactly as drawn? Why?' },
+	]}
+/>
+
+## Lab 2: Routers and filters as gateways
+
+In Make, routers and filters do the job of gateways. This lab shows you how to build exclusive, parallel and inclusive behaviour in a Make scenario, and where Make behaves differently from BPMN.
+
+[Open Lab 2: Routers and filters as gateways](../../labs/lab-2-routers/)
+
+## Due this week
+
+<Callout type="canvas" title="Submit in Canvas: Minor 1">
+Minor 1, a BPMN model from business rules, is due <Deadline id="minor_1" />. Read the [Minor 1 assignment](../../assignments/minor-1/).
+</Callout>
+
+<Callout type="note" title="Team track: client kickoff interview">
+Hold your kickoff interview with your client by <Deadline id="client_kickoff" />. Upload your discovery notes as described in the [course project](../../project/).
+</Callout>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ISBA 471 Week 4: rework loop, timer event, collapsed sub-process. -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_w04_rework" targetNamespace="https://stephanralescu.github.io/isba471/">
+  <bpmn:process id="Process_w04_rework" name="Claim review with rework" isExecutable="false">
+    <bpmn:startEvent id="Start" name="Claim submitted">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Merge">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Review" name="Review claim">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Complete" name="Claim complete?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateCatchEvent id="Friday" name="Friday payment run">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Friday_def" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:subProcess id="Pay" name="Pay claim">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:subProcess>
+    <bpmn:endEvent id="Paid" name="Claim paid">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Ask" name="Ask for missing details">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Received" name="Details received">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Received_def" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start" targetRef="Merge" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Merge" targetRef="Review" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Review" targetRef="Complete" />
+    <bpmn:sequenceFlow id="Flow_4" name="Yes" sourceRef="Complete" targetRef="Friday" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Friday" targetRef="Pay" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Pay" targetRef="Paid" />
+    <bpmn:sequenceFlow id="Flow_7" name="No" sourceRef="Complete" targetRef="Ask" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Ask" targetRef="Received" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Received" targetRef="Merge" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_w04_rework">
+    <bpmndi:BPMNPlane id="Plane_w04_rework" bpmnElement="Process_w04_rework">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="62" y="62" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge" isMarkerVisible="true"><dc:Bounds x="225" y="55" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Review_di" bpmnElement="Review"><dc:Bounds x="365" y="40" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Complete_di" bpmnElement="Complete" isMarkerVisible="true"><dc:Bounds x="565" y="55" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Friday_di" bpmnElement="Friday"><dc:Bounds x="742" y="62" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pay_di" bpmnElement="Pay" isExpanded="false"><dc:Bounds x="875" y="40" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Paid_di" bpmnElement="Paid"><dc:Bounds x="1082" y="62" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ask_di" bpmnElement="Ask"><dc:Bounds x="365" y="160" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Received_di" bpmnElement="Received"><dc:Bounds x="232" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="98" y="80" /><di:waypoint x="225" y="80" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="275" y="80" /><di:waypoint x="365" y="80" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="475" y="80" /><di:waypoint x="565" y="80" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="615" y="80" /><di:waypoint x="742" y="80" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="778" y="80" /><di:waypoint x="875" y="80" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="985" y="80" /><di:waypoint x="1082" y="80" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="590" y="105" /><di:waypoint x="590" y="200" /><di:waypoint x="475" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="420" y="240" /><di:waypoint x="420" y="265" /><di:waypoint x="250" y="265" /><di:waypoint x="250" y="218" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><di:waypoint x="250" y="182" /><di:waypoint x="250" y="105" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

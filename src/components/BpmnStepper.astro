@@ -1,0 +1,28 @@
+---
+/**
+ * BpmnStepper: walks through a BPMN diagram one step at a time, outlining the step's
+ * elements and explaining them in text. Used for the defect hunt and "agent-ify" exercises.
+ * Usage:
+ *   <BpmnStepper src="w04-refund.bpmn" title="..." description="..." height={480}
+ *     intro="Find the defects yourself first, then step through."
+ *     steps={[{ elements: ['NoticeC'], text: 'Defect 1: ...' }]} />
+ * Element ids are the ids in the .bpmn file; an unknown id fails the build.
+ *
+ * Accessibility: see BpmnViewer. Step text is in a polite live region and states the
+ * step number in words; the red outline is only a visual aid.
+ */
+import BpmnViewer from './BpmnViewer.astro';
+
+interface Props {
+	src: string;
+	title: string;
+	description: string;
+	steps: { elements: string[]; text: string }[];
+	intro?: string;
+	height?: number;
+}
+
+const { intro, ...rest } = Astro.props;
+---
+
+<BpmnViewer {...rest} stepsIntro={intro} />

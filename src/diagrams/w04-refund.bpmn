@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ISBA 471 Week 4 defect hunt. Granite Ridge Insurance is fictional. This model contains deliberate defects. -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_w04_refund" targetNamespace="https://stephanralescu.github.io/isba471/">
+  <bpmn:collaboration id="Collaboration_w04_refund">
+    <bpmn:participant id="Pool_main" name="Granite Ridge Insurance (fictional)" processRef="Process_w04_refund" />
+    <bpmn:participant id="Policyholder" name="Policyholder" />
+    <bpmn:messageFlow id="Message_1" name="Refund request" sourceRef="Policyholder" targetRef="Start" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_w04_refund" name="Premium refund (as drawn, with defects)" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_1" name="Customer Service">
+        <bpmn:flowNodeRef>Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Method</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Which</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Sheet</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>CheckForm</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_2" name="Refund bot">
+        <bpmn:flowNodeRef>StoreT</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>TimerT</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PostT</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>NoticeT</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>StoreC</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SplitC</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>TimerC</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PostC</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>NoticeC</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>MergeC</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_3" name="Treasury">
+        <bpmn:flowNodeRef>Print</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Mail</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_4" name="Accounting">
+        <bpmn:flowNodeRef>MergeR</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ReviewE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Errors</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Approve1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Correct</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Approve2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>MergeA</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Done</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start" name="Refund request received">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Start_def" />
+    </bpmn:startEvent>
+    <bpmn:task id="Method" name="Determine refund method">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Which" name="Refund method?">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:subProcess id="Sheet" name="Spreadsheet template">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:subProcess>
+    <bpmn:task id="CheckForm" name="Complete check request form">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="StoreT" name="Store transfer record">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Data_1"><bpmn:targetRef>RefundDB</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:dataStoreReference id="RefundDB" name="Refund database" />
+    <bpmn:intermediateCatchEvent id="TimerT" name="5:00 PM">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerT_def" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="PostT" name="Post transfer batch to ledger">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Data_2"><bpmn:targetRef>Ledger</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:dataStoreReference id="Ledger" name="Ledger" />
+    <bpmn:intermediateThrowEvent id="NoticeT" name="Transfer records ready notice sent">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="NoticeT_def" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="StoreC" name="Store check record">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="SplitC">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:intermediateCatchEvent id="TimerC" name="5:00 PM">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerC_def" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="PostC" name="Post check batch to ledger">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateThrowEvent id="NoticeC" name="Transfer records ready notice sent">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="NoticeC_def" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:task id="Print" name="Print refund check">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Mail" name="Mail refund check">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="MergeC">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="MergeR">
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="ReviewE" name="Review ledger entries">
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Errors" name="Errors found?">
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+      <bpmn:outgoing>Flow_23</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Approve1" name="Approve entries">
+      <bpmn:incoming>Flow_22</bpmn:incoming>
+      <bpmn:outgoing>Flow_25</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Correct" name="Correct errors">
+      <bpmn:incoming>Flow_23</bpmn:incoming>
+      <bpmn:outgoing>Flow_24</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Approve2" name="Approve entries">
+      <bpmn:incoming>Flow_24</bpmn:incoming>
+      <bpmn:outgoing>Flow_26</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="MergeA">
+      <bpmn:incoming>Flow_25</bpmn:incoming>
+      <bpmn:incoming>Flow_26</bpmn:incoming>
+      <bpmn:outgoing>Flow_27</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Done" name="Entries approved">
+      <bpmn:incoming>Flow_27</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:textAnnotation id="Note"><bpmn:text>Until all errors are corrected</bpmn:text></bpmn:textAnnotation>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start" targetRef="Method" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Method" targetRef="Which" />
+    <bpmn:sequenceFlow id="Flow_3" name="Bank transfer" sourceRef="Which" targetRef="Sheet" />
+    <bpmn:sequenceFlow id="Flow_4" name="Check" sourceRef="Which" targetRef="CheckForm" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Sheet" targetRef="StoreT" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="StoreT" targetRef="TimerT" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="TimerT" targetRef="PostT" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="PostT" targetRef="NoticeT" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="CheckForm" targetRef="StoreC" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="StoreC" targetRef="SplitC" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="SplitC" targetRef="TimerC" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="TimerC" targetRef="PostC" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="PostC" targetRef="NoticeC" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="NoticeC" targetRef="MergeC" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="SplitC" targetRef="Print" />
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Print" targetRef="Mail" />
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Mail" targetRef="MergeC" />
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="NoticeT" targetRef="MergeR" />
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="MergeC" targetRef="MergeR" />
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="MergeR" targetRef="ReviewE" />
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="ReviewE" targetRef="Errors" />
+    <bpmn:sequenceFlow id="Flow_22" name="No" sourceRef="Errors" targetRef="Approve1" />
+    <bpmn:sequenceFlow id="Flow_23" name="Yes" sourceRef="Errors" targetRef="Correct" />
+    <bpmn:sequenceFlow id="Flow_24" sourceRef="Correct" targetRef="Approve2" />
+    <bpmn:sequenceFlow id="Flow_25" sourceRef="Approve1" targetRef="MergeA" />
+    <bpmn:sequenceFlow id="Flow_26" sourceRef="Approve2" targetRef="MergeA" />
+    <bpmn:sequenceFlow id="Flow_27" sourceRef="MergeA" targetRef="Done" />
+    <bpmn:association id="Assoc_1" sourceRef="Correct" targetRef="Note" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_w04_refund">
+    <bpmndi:BPMNPlane id="Plane_w04_refund" bpmnElement="Collaboration_w04_refund">
+      <bpmndi:BPMNShape id="Pool_main_di" bpmnElement="Pool_main" isHorizontal="true"><dc:Bounds x="10" y="140" width="2908" height="840" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1_di" bpmnElement="Lane_1" isHorizontal="true"><dc:Bounds x="40" y="140" width="2878" height="240" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_2_di" bpmnElement="Lane_2" isHorizontal="true"><dc:Bounds x="40" y="380" width="2878" height="240" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_3_di" bpmnElement="Lane_3" isHorizontal="true"><dc:Bounds x="40" y="620" width="2878" height="120" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_4_di" bpmnElement="Lane_4" isHorizontal="true"><dc:Bounds x="40" y="740" width="2878" height="240" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Policyholder_di" bpmnElement="Policyholder" isHorizontal="true"><dc:Bounds x="10" y="50" width="2908" height="60" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="122" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Method_di" bpmnElement="Method"><dc:Bounds x="255" y="160" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Which_di" bpmnElement="Which" isMarkerVisible="true"><dc:Bounds x="455" y="175" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sheet_di" bpmnElement="Sheet" isExpanded="false"><dc:Bounds x="595" y="160" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CheckForm_di" bpmnElement="CheckForm"><dc:Bounds x="595" y="280" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StoreT_di" bpmnElement="StoreT"><dc:Bounds x="765" y="400" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RefundDB_di" bpmnElement="RefundDB"><dc:Bounds x="795" y="295" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TimerT_di" bpmnElement="TimerT"><dc:Bounds x="972" y="422" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PostT_di" bpmnElement="PostT"><dc:Bounds x="1105" y="400" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ledger_di" bpmnElement="Ledger"><dc:Bounds x="1135" y="295" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NoticeT_di" bpmnElement="NoticeT"><dc:Bounds x="1312" y="422" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StoreC_di" bpmnElement="StoreC"><dc:Bounds x="765" y="520" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SplitC_di" bpmnElement="SplitC"><dc:Bounds x="965" y="535" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TimerC_di" bpmnElement="TimerC"><dc:Bounds x="1142" y="542" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PostC_di" bpmnElement="PostC"><dc:Bounds x="1275" y="520" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NoticeC_di" bpmnElement="NoticeC"><dc:Bounds x="1482" y="542" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Print_di" bpmnElement="Print"><dc:Bounds x="1105" y="640" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Mail_di" bpmnElement="Mail"><dc:Bounds x="1275" y="640" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="MergeC_di" bpmnElement="MergeC" isMarkerVisible="true"><dc:Bounds x="1645" y="535" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="MergeR_di" bpmnElement="MergeR" isMarkerVisible="true"><dc:Bounds x="1815" y="775" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReviewE_di" bpmnElement="ReviewE"><dc:Bounds x="1955" y="760" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Errors_di" bpmnElement="Errors" isMarkerVisible="true"><dc:Bounds x="2155" y="775" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approve1_di" bpmnElement="Approve1"><dc:Bounds x="2295" y="760" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Correct_di" bpmnElement="Correct"><dc:Bounds x="2295" y="880" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approve2_di" bpmnElement="Approve2"><dc:Bounds x="2465" y="880" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="MergeA_di" bpmnElement="MergeA" isMarkerVisible="true"><dc:Bounds x="2665" y="775" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Done_di" bpmnElement="Done"><dc:Bounds x="2842" y="782" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_di" bpmnElement="Note"><dc:Bounds x="2105" y="914" width="150" height="60" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="158" y="200" /><di:waypoint x="255" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="365" y="200" /><di:waypoint x="455" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="505" y="200" /><di:waypoint x="595" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="480" y="225" /><di:waypoint x="480" y="320" /><di:waypoint x="595" y="320" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="705" y="200" /><di:waypoint x="820" y="200" /><di:waypoint x="820" y="400" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="875" y="440" /><di:waypoint x="972" y="440" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="1008" y="440" /><di:waypoint x="1105" y="440" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="1215" y="440" /><di:waypoint x="1312" y="440" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><di:waypoint x="705" y="320" /><di:waypoint x="820" y="320" /><di:waypoint x="820" y="520" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10"><di:waypoint x="875" y="560" /><di:waypoint x="965" y="560" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11"><di:waypoint x="1015" y="560" /><di:waypoint x="1142" y="560" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12"><di:waypoint x="1178" y="560" /><di:waypoint x="1275" y="560" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13"><di:waypoint x="1385" y="560" /><di:waypoint x="1482" y="560" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14"><di:waypoint x="1518" y="560" /><di:waypoint x="1645" y="560" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15"><di:waypoint x="990" y="585" /><di:waypoint x="990" y="680" /><di:waypoint x="1105" y="680" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16"><di:waypoint x="1215" y="680" /><di:waypoint x="1275" y="680" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17"><di:waypoint x="1385" y="680" /><di:waypoint x="1670" y="680" /><di:waypoint x="1670" y="585" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18"><di:waypoint x="1348" y="440" /><di:waypoint x="1840" y="440" /><di:waypoint x="1840" y="775" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19"><di:waypoint x="1670" y="585" /><di:waypoint x="1670" y="800" /><di:waypoint x="1815" y="800" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20"><di:waypoint x="1865" y="800" /><di:waypoint x="1955" y="800" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21"><di:waypoint x="2065" y="800" /><di:waypoint x="2155" y="800" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_22_di" bpmnElement="Flow_22"><di:waypoint x="2205" y="800" /><di:waypoint x="2295" y="800" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_23_di" bpmnElement="Flow_23"><di:waypoint x="2180" y="825" /><di:waypoint x="2180" y="920" /><di:waypoint x="2295" y="920" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_24_di" bpmnElement="Flow_24"><di:waypoint x="2405" y="920" /><di:waypoint x="2465" y="920" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_25_di" bpmnElement="Flow_25"><di:waypoint x="2405" y="800" /><di:waypoint x="2665" y="800" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_26_di" bpmnElement="Flow_26"><di:waypoint x="2575" y="920" /><di:waypoint x="2690" y="920" /><di:waypoint x="2690" y="825" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_27_di" bpmnElement="Flow_27"><di:waypoint x="2715" y="800" /><di:waypoint x="2842" y="800" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Data_1_di" bpmnElement="Data_1"><di:waypoint x="820" y="400" /><di:waypoint x="820" y="345" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Data_2_di" bpmnElement="Data_2"><di:waypoint x="1160" y="400" /><di:waypoint x="1160" y="345" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_1_di" bpmnElement="Assoc_1"><di:waypoint x="2295" y="920" /><di:waypoint x="2255" y="944" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_1_di" bpmnElement="Message_1"><di:waypoint x="125" y="110" /><di:waypoint x="125" y="182" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
