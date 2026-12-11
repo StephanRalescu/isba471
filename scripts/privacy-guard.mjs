@@ -1,47 +1,26 @@
 // Privacy guard (CLAUDE.md rule 1): this repo is published on the public internet.
-// Fails if any file has `visibility: private` frontmatter, or contains the
-// answer-key or instructor-only markers. Run: npm run guard
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+//
+//   npm run guard        source files: fails on `visibility: private` frontmatter, or on the
+//                        answer-key or instructor-only markers.
+//   npm run guard:dist   built site (after the build): fails on those markers or on a
+//                        VERIFY-STUDIO note in the output, or if dist/ is over 900 MB.
+//                        Optional directory argument: node scripts/privacy-guard.mjs --dist <dir>
 import { fileURLToPath } from 'node:url';
+import { scanDist, scanSource } from './guard-lib.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const skipDirs = new Set(['.git', 'node_modules', 'dist', '.astro', 'test-results', 'playwright-report']);
+const [mode, dir] = process.argv.slice(2);
+const dist = mode === '--dist';
 
-// The markers are assembled from parts so this file does not trip its own check.
-const markers = [['ANSWER', 'KEY'], ['INSTRUCTOR', 'ONLY']].map((parts) => parts.join(' '));
-const privateFrontmatter = /^visibility:\s*["']?private["']?\s*$/m;
-
-function* files(dir) {
-	for (const entry of readdirSync(dir, { withFileTypes: true })) {
-		const path = join(dir, entry.name);
-		if (entry.isDirectory()) {
-			if (!skipDirs.has(entry.name)) yield* files(path);
-		} else {
-			yield path;
-		}
-	}
-}
-
-const problems = [];
-for (const path of files(root)) {
-	const buf = readFileSync(path);
-	if (buf.subarray(0, 8000).includes(0)) continue; // binary file
-	const text = buf.toString('utf8');
-	const rel = relative(root, path);
-
-	for (const marker of markers) {
-		if (text.includes(marker)) problems.push(`${rel}: contains "${marker}"`);
-	}
-	const frontmatter = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-	if (frontmatter && privateFrontmatter.test(frontmatter[1])) {
-		problems.push(`${rel}: frontmatter says visibility: private`);
-	}
-}
+const problems = dist ? scanDist(dir ?? fileURLToPath(new URL('../dist/', import.meta.url))) : scanSource(root);
 
 if (problems.length) {
-	console.error('Privacy guard failed. These files must not be in the public repo:\n');
+	console.error(
+		dist
+			? 'Built-site check failed. This must not be published:\n'
+			: 'Privacy guard failed. These files must not be in the public repo:\n',
+	);
 	for (const p of problems) console.error(`  ${p}`);
 	process.exit(1);
 }
-console.log('Privacy guard passed.');
+console.log(dist ? 'Built-site check passed (markers, 900 MB budget).' : 'Privacy guard passed.');
