@@ -17,7 +17,8 @@ test.beforeEach(() => {
 	dir = mkdtempSync(join(tmpdir(), 'isba471-guard-'));
 	writeFileSync(join(dir, 'index.html'), '<h1>Clean page</h1>');
 });
-test.afterEach(() => rmSync(dir, { recursive: true, force: true }));
+// Skipped profiles never create the folder, so only clean up when there is one.
+test.afterEach(() => dir && rmSync(dir, { recursive: true, force: true }));
 
 test('a clean built site passes', () => {
 	expect(scanDist(dir)).toEqual([]);
